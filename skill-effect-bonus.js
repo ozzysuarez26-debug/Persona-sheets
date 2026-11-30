@@ -2,9 +2,11 @@
    SKILL EFFECT STAT BONUS DISPLAY
    Replaces supported stat references in effect boxes with their live values:
 
+   - "2xST"            => "(24)" for ST 12
+   - "2 times MA"       => "(20)" for MA 10
    - "+ half ST"       => "+ (6)" for ST 12
    - "half MA"         => "(5)" for MA 11
-   - "ST" or "MA"      => "+ (12)" / "+ (10)"
+   - "ST" or "MA"      => "(12)" / "(10)"
 
    The typed text is preserved for editing, saving, backup, and reset.
    ===================================================================== */
@@ -28,6 +30,21 @@
 
   function formatBonus(text) {
     var shown = text;
+
+    // Multiplier forms, for example: "2x ST", "3 times MA", or "twice Strength".
+    shown = shown.replace(/\b(\d+(?:\.\d+)?)\s*(?:x|times?)\s*(ST|MA|Strength|Magic)\b/gi,
+      function (match, multiplier, key) {
+        var normalized = /^s/i.test(key) ? 'ST' : 'MA';
+        var value = statValue(normalized) * parseFloat(multiplier);
+        return '(' + roundDown(value) + ')';
+      });
+
+    shown = shown.replace(/\b(twice|thrice)\s*(ST|MA|Strength|Magic)\b/gi,
+      function (match, multiplier, key) {
+        var normalized = /^s/i.test(key) ? 'ST' : 'MA';
+        var factor = /^twice/i.test(multiplier) ? 2 : 3;
+        return '(' + roundDown(statValue(normalized) * factor) + ')';
+      });
 
     // Half-stat forms, for example: "half ST", "1/2 MA", or "HALF Strength".
     shown = shown.replace(/\b(?:half\s*|1\s*\/\s*2\s*)(ST|MA|Strength|Magic)\b/gi,
