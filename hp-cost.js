@@ -20,7 +20,7 @@
   var rules = (window.SHEET_CONFIG && window.SHEET_CONFIG.rules) || {};
   var rounding = rules.hpCostRounding || 'down';
 
-  // Matches "10% HP", "10 % hp", "10%HP", "10% of max HP", "HP 10%"
+  // Matches "10% HP", "10%hp", "10% hp", "10%HP", "10% of max HP", "HP 10%"
   var PERCENT_BEFORE = /(\d+(?:\.\d+)?)\s*%\s*(?:of\s+)?(?:max\s+)?HP\b/i;
   var PERCENT_AFTER = /\bHP\s*(\d+(?:\.\d+)?)\s*%/i;
 
