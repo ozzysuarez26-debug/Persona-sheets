@@ -4,11 +4,14 @@
 
    - "2xST"            => "(24)" for ST 12
    - "2 times MA"       => "(20)" for MA 10
+   - "xD"               => "2D" when the selected stat is 5-9
    - "+ half ST"       => "+ (6)" for ST 12
    - "half MA"         => "(5)" for MA 11
    - "ST" or "MA"      => "(12)" / "(10)"
 
-   The typed text is preserved for editing, saving, backup, and reset.
+   Dice count uses MA whenever MA/Magic appears in the effect text;
+   otherwise it uses ST. The typed text is preserved for editing,
+   saving, backup, and reset.
    ===================================================================== */
 (function () {
   'use strict';
@@ -30,6 +33,14 @@
 
   function formatBonus(text) {
     var shown = text;
+    // MA takes precedence if both stats occur; otherwise use ST by default.
+    var diceStat = /\b(?:MA|Magic)\b/i.test(text) ? 'MA' : 'ST';
+
+    // Convert xD/xd to one die per each five points of the selected stat,
+    // rounding up to the next tier (0-4 => 1D, 5-9 => 2D, 10-14 => 3D, etc.).
+    shown = shown.replace(/xD/gi, function () {
+      return (Math.floor(statValue(diceStat) / 5) + 1) + 'D';
+    });
 
     // Multiplier forms, for example: "2x ST", "3 times MA", or "twice Strength".
     shown = shown.replace(/\b(\d+(?:\.\d+)?)\s*(?:x|times?)\s*(ST|MA|Strength|Magic)\b/gi,
