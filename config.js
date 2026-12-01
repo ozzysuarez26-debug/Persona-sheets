@@ -31,7 +31,7 @@ window.SHEET_CONFIG = {
     startingStats: 1,    // every stat starts at this number
     allowOverMax: { hp: true, sp: true },   // true = current HP / SP may go above max (overheal). Set one to false to cap it.
     currentFollowsMax: true,                // true = when max HP / SP goes up (or down), current HP / SP moves by the same amount
-    statBarMax: 40,      // a stat this high (or more) fills its coloured bar completely
+    statBarMax: 50,      // a stat this high (or more) fills its coloured bar completely
     statBarInset: 5,     // pixels trimmed inside the artwork's box outline so the bar sits within it
     // HP = baseHP + EN + (floor(EN / 5) x level) + Guts bonus
     // SP = baseSP + MA + floor( floor(MA / 5) x level / 2 )   <- change the formulas in sheet.js, function calc()
@@ -53,7 +53,6 @@ window.SHEET_CONFIG = {
     ac:        { x: 603, y: 140, w: 36,  h: 28, r: 0 },      // Guard / AC hexagon
     player:    { x: 660, y: 114, w: 213, h: 26, r: -2.1 },
 
-    // The picture frame is slanted, so it is placed by its three corners instead.
     // br = bottom-right. With all four corners the picture is fitted exactly, even if the frame is not a perfect parallelogram.
     visage: { tl: [803, 252], tr: [1037, 233], bl: [781, 552], br: [1033, 537] }
   },
