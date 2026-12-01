@@ -17,14 +17,14 @@
   <div class="f hpbox" data-pos="hp"><input type="number" inputmode="numeric" id="hpCur" aria-label="Current HP"><span class="sl">/</span><span class="mx" id="hpMax"></span></div>
   <div class="f hpbox" data-pos="sp"><input type="number" inputmode="numeric" id="spCur" aria-label="Current SP"><span class="sl">/</span><span class="mx" id="spMax"></span></div>
   <div class="f t-box" data-pos="level"><input type="number" inputmode="numeric" id="lvIn" aria-label="Level" min="1"></div>
-  <div class="f t-box" data-pos="exp"><input type="number" inputmode="numeric" id="expIn" aria-label="Current EXP" min="0"></div>
+  <div class="f t-box" data-pos="exp"><input type="text" inputmode="numeric" id="expIn" aria-label="Current EXP" autocomplete="off"></div>
   <div class="f t-box" data-pos="expNext"><input id="expNext" aria-label="EXP needed for next level" readonly tabindex="-1"></div>
   <div class="f t-box" data-pos="ac"><input type="number" inputmode="numeric" data-k="ac" aria-label="Guard or AC"></div>
   <div class="f t-line" data-pos="player"><input data-k="player" aria-label="Player name" autocomplete="off"></div>
   <div id="affs"></div>
   <div id="bars"></div>
   <div class="f" id="visageWrap" data-pos="visage">
-    <label id="visage" title="Add or change your persona's picture"><span class="ph">Click to add a picture</span><input type="file" accept="image/*" aria-label="Upload persona picture"><button type="button" id="visRm" title="Remove picture">×</button></label>
+    <label id="visage" title="Add or change your persona's picture"><span class="ph">Click to add a picture</span><input type="file" accept="image/*" aria-label="Upload persona picture"><button type="button" class="rm" id="visRm" aria-label="Remove persona picture">×</button></label>
   </div>
   <div id="skills" class="sk"></div>
 </div></div>
@@ -99,12 +99,11 @@
 </section>
 </div>
 
-<div class="foot"><span>Personas save automatically in this browser. Export a backup to transfer them between devices.</span><button class="b" type="button" id="reset">Reset sheet</button><button class="b" type="button" id="themeBtn">Theme</button></div>
+<div class="foot"><span>Personas save automatically in this browser. Export a backup to transfer them between devices.</span><button class="b" type="button" id="reset">Reset sheet</button><button class="b" type="button" id="themeBtn">Toggle light / dark</button></div>
 <script src="config.js"></script>
 <script src="persona-manager.js"></script>
 <script src="sheet.js"></script>
 <script src="hp-cost.js"></script>
-<script src="skill-effect-bonus.js"></script>
 <script src="damage-calculator.js"></script>
 <script src="tabs.js"></script>
 </div>
