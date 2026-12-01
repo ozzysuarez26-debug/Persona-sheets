@@ -55,12 +55,31 @@
   }
 
   var prev=null;
+  var deficit={hp:0,sp:0};   // how far below zero a value was pushed by a max drop, so a later rise can give it back
+  // HP and SP can go above their max (spells and items that overheal) but never below zero.
+  // To keep a cap for one of them, set rules.allowOverMax in config.js, e.g. { hp: true, sp: false }.
+  function canExceedMax(kind){ var o=C.rules.allowOverMax; return o===undefined ? true : !!o[kind]; }
+  // When max HP / SP changes (level up, stats, boosts, gym, Guts, base values), current HP / SP moves by
+  // the same amount, so the damage you have taken stays the same. Set rules.currentFollowsMax to false
+  // to switch this off (then only a full bar stays full).
+  var followsMax = C.rules.currentFollowsMax !== false;
+  function followMax(kind,key,newMax){
+    var oldMax=prev[kind];
+    if(newMax===oldMax) return;
+    if(followsMax){
+      var raw=S[key]-deficit[kind]+(newMax-oldMax);
+      deficit[kind]=raw<0?-raw:0;
+      S[key]=Math.max(0,raw);
+    } else if(S[key]===oldMax){ S[key]=newMax; }
+  }
   function clampV(){
     var c=calc();
     if(S.hpCur===null||isNaN(S.hpCur)) S.hpCur=c.hp;
     if(S.spCur===null||isNaN(S.spCur)) S.spCur=c.sp;
-    if(prev){ if(S.hpCur>=prev.hp) S.hpCur=c.hp; if(S.spCur>=prev.sp) S.spCur=c.sp; }   // full stays full when max grows
-    S.hpCur=Math.max(0,Math.min(S.hpCur,c.hp)); S.spCur=Math.max(0,Math.min(S.spCur,c.sp));
+    if(prev){ followMax('hp','hpCur',c.hp); followMax('sp','spCur',c.sp); }
+    S.hpCur=Math.max(0,S.hpCur); S.spCur=Math.max(0,S.spCur);
+    if(!canExceedMax('hp')) S.hpCur=Math.min(S.hpCur,c.hp);
+    if(!canExceedMax('sp')) S.spCur=Math.min(S.spCur,c.sp);
     prev={hp:c.hp,sp:c.sp};
   }
   function say(t){ $('msg').textContent=t; }
@@ -113,7 +132,15 @@
   STATS.forEach(function(s){
     h+='<div class="f bar" data-stat="'+s.key+'" style="left:'+s.x+'px;top:'+s.y+'px;width:'+s.w+'px;height:'+s.h+'px;transform:rotate('+s.r+'deg)"><button type="button" data-d="-1" aria-label="Lower '+s.label+'">−</button><output aria-live="polite" aria-label="'+s.label+'"></output><button type="button" data-d="1" aria-label="Raise '+s.label+'">+</button></div>';
   });
-  $('bars').innerHTML=h;
+  // Coloured bars that grow with each stat. They are drawn first so the +/- buttons and number sit on top.
+  var fh='', inset=(C.rules.statBarInset!==undefined?C.rules.statBarInset:5), barMax=C.rules.statBarMax||40;
+  STATS.forEach(function(s){
+    if(!s.fill) return;
+    var f=s.fill;
+    fh+='<div class="f statfill" style="left:'+(f.x)+'px;top:'+(f.y)+'px;width:'+f.w+'px;height:'+f.h+'px;transform:rotate('+f.r+'deg);--tick:'+(5/barMax*100)+'%;--inset:'+inset+'px">'+
+        '<div class="statfill-in" data-fill="'+s.key+'" style="left:'+inset+'px;top:'+inset+'px;height:'+(f.h-inset*2)+'px;max-width:'+(f.w-inset*2)+'px;background:'+(s.color||'#888')+'"></div></div>';
+  });
+  $('bars').innerHTML=fh+h;
   h='';
   ROWS.forEach(function(r,i){ COLS.forEach(function(c){
     h+='<div class="f" style="left:'+c.x+'px;top:'+(r[0]+2)+'px;width:'+c.w+'px;height:'+(r[1]-4)+'px"><textarea class="'+(c.style||'')+'" data-sk="'+i+'.'+c.field+'" aria-label="Skill '+(i+1)+' '+c.label+'" spellcheck="false"></textarea></div>';
@@ -133,6 +160,8 @@
       var el=document.querySelector('[data-stat="'+s.key+'"]');
       el.querySelector('output').textContent=S.stats[s.key];
       el.querySelector('[data-d="-1"]').disabled=S.stats[s.key]<=C.rules.startingStats;
+      var fillEl=document.querySelector('[data-fill="'+s.key+'"]');
+      if(fillEl&&s.fill){ var inner=s.fill.w-inset*2; fillEl.style.width=Math.max(0,Math.min(1,S.stats[s.key]/barMax))*inner+'px'; }
     });
     AFFS.forEach(function(a){
       var b=document.querySelector('[data-aff="'+a.key+'"]'), st=stateFor(S.aff[a.key]);
@@ -171,11 +200,11 @@
     var box=document.querySelector('[data-v="'+p[0]+'"]'), hh='';
     [-10,-5,-1,1,5,10].forEach(function(d){ hh+='<button type="button" class="b" data-d="'+d+'">'+(d>0?'+':'−')+Math.abs(d)+'</button>'; });
     box.innerHTML=hh;
-    box.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; S[p[1]]+=parseInt(b.getAttribute('data-d'),10); render(); });
-    $(p[1]).addEventListener('input',function(){ S[p[1]]=num(this.value,0); clampV(); save(); });
+    box.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; deficit[p[0]]=0; S[p[1]]+=parseInt(b.getAttribute('data-d'),10); render(); });
+    $(p[1]).addEventListener('input',function(){ S[p[1]]=num(this.value,0); deficit[p[0]]=0; clampV(); save(); });
     $(p[1]).addEventListener('blur',render);
   });
-  $('rest').addEventListener('click',function(){ var c=calc(); S.hpCur=c.hp; S.spCur=c.sp; render(); });
+  $('rest').addEventListener('click',function(){ var c=calc(); deficit.hp=0; deficit.sp=0; S.hpCur=c.hp; S.spCur=c.sp; render(); });
   $('baseHP').addEventListener('input',function(){ S.baseHP=num(this.value,0); render(); });
   $('baseSP').addEventListener('input',function(){ S.baseSP=num(this.value,0); render(); });
   $('hpBoost').addEventListener('input',function(){ S.social[HPBOOST]=num(this.value,0,100); render(); });
@@ -219,16 +248,16 @@
 
   /* ---------- theme button and reset ---------- */
   function applyTheme(t){ if(t) document.documentElement.setAttribute('data-theme',t); }
-  try{ applyTheme(localStorage.getItem(KEY+'-theme')); }catch(e){}
+  try{ applyTheme(localStorage.getItem('persona-sheet-theme')); }catch(e){}
   $('themeBtn').addEventListener('click',function(){
     var cur=document.documentElement.getAttribute('data-theme');
     if(!cur) cur=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
-    var n=cur==='dark'?'light':'dark'; applyTheme(n); try{ localStorage.setItem(KEY+'-theme',n); }catch(e){}
+    var n=cur==='dark'?'light':'dark'; applyTheme(n); try{ localStorage.setItem('persona-sheet-theme',n); }catch(e){}
   });
   var armed=false, timer=null;
   $('reset').addEventListener('click',function(){
     if(!armed){ armed=true; this.textContent='Click again to erase this sheet'; timer=setTimeout(function(){ armed=false; $('reset').textContent='Reset sheet'; },4000); return; }
-    clearTimeout(timer); armed=false; this.textContent='Reset sheet'; S=fresh(); prev=null;
+    clearTimeout(timer); armed=false; this.textContent='Reset sheet'; S=fresh(); prev=null; deficit.hp=0; deficit.sp=0;
     document.querySelectorAll('[data-k]').forEach(function(el){ el.value=''; });
     document.querySelectorAll('[data-sk]').forEach(function(t){ t.value=''; });
     say('Sheet cleared.'); render();
