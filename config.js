@@ -61,7 +61,7 @@ window.SHEET_CONFIG = {
    color = the bar's colour; fill = where the artwork's coloured box sits (top-left corner, size and tilt),
    so the bar grows inside it. Change rules.statBarMax above to make the bars fill faster or slower. */
   statBars: [
-    { key: "ST", label: "Strength",  x: 154, y: 409, w: 440, h: 40, r: -2.5, color: "#ca4154", fill: { x: 251.8, y: 406.1, w: 457.6, h: 36.7, r: -2.73 } },
+    { key: "ST", label: "Strength",  x: 154, y: 409, w: 440, h: 40, r: -2.5, color: "#ca4154", fill: { x: 251.8, y: 406.6, w: 457.6, h: 36.7, r: -2.73 } },
     { key: "MA", label: "Magic",     x: 119, y: 465, w: 440, h: 40, r: -2.5, color: "#3b4a99", fill: { x: 215.3, y: 461.3, w: 447.1, h: 34.5, r: -2.54 } },
     { key: "EN", label: "Endurance", x: 178, y: 521, w: 440, h: 40, r: -2.5, color: "#3b6d46", fill: { x: 274.0, y: 516.7, w: 457.1, h: 37.2, r: -2.68 } },
     { key: "AG", label: "Agility",   x: 115, y: 582, w: 440, h: 40, r: -2.5, color: "#f0f340", fill: { x: 222.6, y: 578.8, w: 449.8, h: 35.5, r: -2.6 } },
