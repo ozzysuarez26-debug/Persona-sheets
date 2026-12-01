@@ -147,12 +147,23 @@
   }); });
   $('skills').innerHTML=h;
 
+  /* ---------- shrink long numbers (like 5,000,000) so they fit their box ---------- */
+  function fitBox(el){
+    el.style.fontSize='';                                   // start from the size set in style.css
+    var base=parseFloat(getComputedStyle(el).fontSize), len=el.value.length;
+    if(!len||!el.clientWidth) return;
+    var avail=el.clientWidth-10;                            // minus the box's inner padding
+    var needed=Math.floor(avail/(0.6*len));                 // each character is about 0.6 of the font size wide
+    if(needed<base) el.style.fontSize=Math.max(10,needed)+'px';
+  }
+
   /* ---------- draw everything from the current data ---------- */
   function render(){
     clampV(); var c=calc();
     if(document.activeElement!==$('lvIn')) $('lvIn').value=S.level;
-    if(document.activeElement!==$('expIn')) $('expIn').value=S.exp;
+    if(document.activeElement!==$('expIn')) $('expIn').value=fmt(S.exp);
     $('expNext').value=S.level<MAXLV?fmt(T[S.level]):'MAX';
+    fitBox($('expNext')); fitBox($('expIn'));
     $('hpMax').textContent=c.hp; $('spMax').textContent=c.sp;
     if(document.activeElement!==$('hpCur')) $('hpCur').value=S.hpCur;
     if(document.activeElement!==$('spCur')) $('spCur').value=S.spCur;
@@ -191,7 +202,19 @@
   }
   function setLevel(l){ l=num(l,1,MAXLV); if(l===S.level) return; S.level=l; S.exp=T[l-1]; say('Level set to '+l+'. EXP moved to '+fmt(S.exp)+', the minimum for this level.'); }
   $('lvIn').addEventListener('change',function(){ setLevel(this.value); render(); });
-  $('expIn').addEventListener('change',function(){ setExp(num(this.value,0),true); render(); });
+  // The EXP box shows commas (1,234,567). Commas are added as you type, and the cursor stays where you were.
+  function digitsOnly(t){ return String(t).replace(/\D/g,''); }
+  $('expIn').addEventListener('input',function(){
+    var el=this, pos=el.selectionStart;
+    var digitsBefore=digitsOnly(el.value.slice(0,pos)).length;
+    var digits=digitsOnly(el.value).replace(/^0+(?=\d)/,'');
+    var out=digits.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+    el.value=out;
+    var p=0,count=0; while(p<out.length&&count<digitsBefore){ if(/\d/.test(out.charAt(p))) count++; p++; }
+    try{ el.setSelectionRange(p,p); }catch(e){}
+    fitBox(el);
+  });
+  $('expIn').addEventListener('change',function(){ setExp(num(digitsOnly(this.value),0),true); render(); });
   $('gainBtn').addEventListener('click',function(){ var g=num($('gain').value,0); if(!g){ say('Enter an amount of EXP to add.'); return; } $('gain').value=''; setExp(S.exp+g,true); render(); });
   $('gain').addEventListener('keydown',function(e){ if(e.key==='Enter') $('gainBtn').click(); });
 
