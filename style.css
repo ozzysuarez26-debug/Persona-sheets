@@ -127,3 +127,10 @@ details summary{cursor:pointer;font-weight:600;padding:2px 0}
 .tab[aria-selected="true"]{background:var(--panel);color:var(--ink);font-weight:700;border-bottom:2px solid var(--panel)}
 .tabpanel[hidden]{display:none}
 .tabpanel>.panel:first-child{margin-top:0;border-top-left-radius:0}
+
+/* ---------- coloured stat bars (they grow inside the artwork's boxes) ---------- */
+.statfill{pointer-events:none}
+.statfill-in{position:absolute;opacity:.92;border-radius:2px;box-shadow:inset 0 -7px 9px rgba(0,0,0,.14),inset 0 5px 6px rgba(255,255,255,.22)}
+@media (prefers-reduced-motion: no-preference){.statfill-in{transition:width .35s ease}}
+/* faint tick every 5 stat points, since stats gain big effects at those steps */
+.statfill::after{content:"";position:absolute;inset:var(--inset,0);pointer-events:none;background-image:repeating-linear-gradient(to right,transparent 0,transparent calc(var(--tick) - 1px),rgba(0,0,0,.22) calc(var(--tick) - 1px),rgba(0,0,0,.22) var(--tick))}
