@@ -64,7 +64,7 @@ window.SHEET_CONFIG = {
     { key: "ST", label: "Strength",  x: 154, y: 409, w: 440, h: 40, r: -2.5, color: "#ca4154", fill: { x: 251.8, y: 406.6, w: 457.6, h: 36.7, r: -2.73 } },
     { key: "MA", label: "Magic",     x: 119, y: 465, w: 440, h: 40, r: -2.5, color: "#3b4a99", fill: { x: 215.3, y: 461.3, w: 447.8, h: 34.5, r: -2.5 } },
     { key: "EN", label: "Endurance", x: 178, y: 521, w: 440, h: 40, r: -2.5, color: "#3b6d46", fill: { x: 274.0, y: 516.7, w: 457.1, h: 37.2, r: -2.68 } },
-    { key: "AG", label: "Agility",   x: 115, y: 582, w: 440, h: 40, r: -2.5, color: "#f0f340", fill: { x: 220.0, y: 580, w: 451, h: 35.8, r: -2.56 } },
+    { key: "AG", label: "Agility",   x: 115, y: 582, w: 440, h: 40, r: -2.5, color: "#fcff63", fill: { x: 220.0, y: 580, w: 451, h: 35.8, r: -2.56 } },
     { key: "LC", label: "Luck",      x: 95, y: 652, w: 440, h: 40, r: -2.5, color: "#ab4fc2", fill: { x: 197.8, y: 650, w: 455.7, h: 36.1, r: -2.7 } }
   ],
 
