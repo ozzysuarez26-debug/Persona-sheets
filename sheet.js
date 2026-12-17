@@ -205,7 +205,7 @@
   }
   function setExp(total,announce){
     var old=S.level; S.exp=Math.max(0,total); S.level=levelFor(S.exp);
-    if(announce&&S.level>old) say('Level up! You are now level '+S.level+'. Roll 2d10 for two random stat points and pick one more stat yourself.'+statGrowthNotice());
+    if(announce&&S.level>old) say('Level up! You are now level '+S.level+'.'+statGrowthNotice());
     else if(S.level<old) say('Level changed to '+S.level+'.'); else say('');
   }
   function setLevel(l){ var old=S.level; l=num(l,1,MAXLV); if(l===old) return; S.level=l; S.exp=T[l-1]; say('Level set to '+l+'. EXP moved to '+fmt(S.exp)+', the minimum for this level.'+(l>old?statGrowthNotice():'')); }
