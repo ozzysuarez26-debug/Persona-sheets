@@ -18,7 +18,7 @@
     rakunda: false,
     weakness: false,
     chargeConcentrate: false,
-    critZ
+    critZ: false
   };
 
   var opposingConditions = {
