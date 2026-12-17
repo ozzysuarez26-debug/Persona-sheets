@@ -32,7 +32,8 @@
     var soc={}; SOCIAL.forEach(function(n){ soc[n]=0; });
     return { arcana:'', signature:'', persona:'', player:'', ac:'', level:1, exp:0, stats:stats, statGrowth:'',
              baseHP:C.rules.baseHP, baseSP:C.rules.baseSP, hpBoost:C.rules.hpBoost, spBoost:C.rules.spBoost, gym:C.rules.gym, hpCur:null, spCur:null,
-             aff:aff, skills:sk, roles:{p:'',s:'',t:''}, social:soc, notes:'', visage:'' };
+             aff:aff, skills:sk, roles:{p:'',s:'',t:''}, social:soc, notes:'', visage:'',
+             inventory:{ weapons:[], armor:[], items:[] } };
   }
   var S = fresh();
   try{ var raw=localStorage.getItem(KEY); if(raw) S=merge(fresh(),JSON.parse(raw)); }catch(e){}
@@ -302,6 +303,7 @@
     document.querySelectorAll('[data-k]').forEach(function(el){ el.value=''; });
     document.querySelectorAll('[data-sk]').forEach(function(t){ t.value=''; });
     $('statGrowth').value='';
+    window.dispatchEvent(new CustomEvent('persona-sheet-reset'));
     say('Sheet cleared.'); render();
   });
 

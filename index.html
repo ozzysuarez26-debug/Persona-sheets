@@ -31,6 +31,7 @@
 
 <div class="tabs" role="tablist" aria-label="Sheet tools">
   <button type="button" class="tab" role="tab" id="tab-btn-character" aria-controls="tab-character" aria-selected="true">Character</button>
+  <button type="button" class="tab" role="tab" id="tab-btn-inventory" aria-controls="tab-inventory" aria-selected="false" tabindex="-1">Inventory</button>
   <button type="button" class="tab" role="tab" id="tab-btn-damage" aria-controls="tab-damage" aria-selected="false" tabindex="-1">Damage Calculator</button>
 </div>
 
@@ -82,6 +83,41 @@
 <div class="panel ctl"><details><summary>Total EXP needed for each level</summary><div class="tbl" id="tbl"></div></details></div>
 </div>
 
+<div class="tabpanel" id="tab-inventory" role="tabpanel" aria-labelledby="tab-btn-inventory" hidden>
+<section class="panel ctl inventory-panel" aria-labelledby="inventoryTitle">
+  <div class="inventory-heading">
+    <div>
+      <h2 id="inventoryTitle">Inventory</h2>
+      <p class="how">Track carried, equipped, and stored gear.</p>
+    </div>
+  </div>
+
+  <div class="inventory-section">
+    <div class="inventory-section-heading">
+      <h3>Weapons</h3>
+      <button type="button" class="b" id="addWeapon">Add weapon</button>
+    </div>
+    <div class="inventory-table inventory-weapons" id="weaponRows" aria-label="Weapons"></div>
+  </div>
+
+  <div class="inventory-section">
+    <div class="inventory-section-heading">
+      <h3>Armor</h3>
+      <button type="button" class="b" id="addArmor">Add armor</button>
+    </div>
+    <div class="inventory-table inventory-armor" id="armorRows" aria-label="Armor"></div>
+  </div>
+
+  <div class="inventory-section">
+    <div class="inventory-section-heading">
+      <h3>General Items</h3>
+      <button type="button" class="b" id="addItem">Add item</button>
+    </div>
+    <div class="inventory-table inventory-items" id="itemRows" aria-label="General inventory items"></div>
+  </div>
+</section>
+</div>
+
 <div class="tabpanel" id="tab-damage" role="tabpanel" aria-labelledby="tab-btn-damage" hidden>
 <section class="panel ctl damage-panel" id="damageCalculator" aria-labelledby="damageTitle">
   <h2 id="damageTitle">Damage Calculator</h2>
@@ -112,6 +148,7 @@
 <script src="skill-effect-bonus.js"></script>
 <script src="hp-cost.js"></script>
 <script src="damage-calculator.js"></script>
+<script src="inventory.js"></script>
 <script src="tabs.js"></script>
 </div>
 </body>
