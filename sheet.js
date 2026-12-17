@@ -26,16 +26,26 @@
 
   /* ---------- a blank sheet ---------- */
   function fresh(){
-    var stats={}, statGrowth={}; STATS.forEach(function(s){ stats[s.key]=C.rules.startingStats; statGrowth[s.key]=''; });
+    var stats={}; STATS.forEach(function(s){ stats[s.key]=C.rules.startingStats; });
     var aff={}; AFFS.forEach(function(a){ aff[a.key]=''; });
     var sk=[]; ROWS.forEach(function(){ var r={}; COLS.forEach(function(c){ r[c.field]=''; }); sk.push(r); });
     var soc={}; SOCIAL.forEach(function(n){ soc[n]=0; });
-    return { arcana:'', signature:'', persona:'', player:'', ac:'', level:1, exp:0, stats:stats, statGrowth:statGrowth,
+    return { arcana:'', signature:'', persona:'', player:'', ac:'', level:1, exp:0, stats:stats, statGrowth:'',
              baseHP:C.rules.baseHP, baseSP:C.rules.baseSP, hpBoost:C.rules.hpBoost, spBoost:C.rules.spBoost, gym:C.rules.gym, hpCur:null, spCur:null,
              aff:aff, skills:sk, roles:{p:'',s:'',t:''}, social:soc, notes:'', visage:'' };
   }
   var S = fresh();
   try{ var raw=localStorage.getItem(KEY); if(raw) S=merge(fresh(),JSON.parse(raw)); }catch(e){}
+  if(typeof S.statGrowth!=='string'){
+    var previousGrowth=S.statGrowth, growthValues=[];
+    if(previousGrowth&&typeof previousGrowth==='object'&&!Array.isArray(previousGrowth)){
+      STATS.forEach(function(s){
+        var value=previousGrowth[s.key];
+        if(value!==undefined&&String(value).trim()) growthValues.push(s.label+': '+value);
+      });
+    }
+    S.statGrowth=growthValues.join(', ');
+  }
   function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
   function get(p){ var a=p.split('.'),o=S; for(var i=0;i<a.length;i++) o=o[a[i]]; return o; }
   function set(p,v){ var a=p.split('.'),o=S; for(var i=0;i<a.length-1;i++) o=o[a[i]]; o[a[a.length-1]]=v; }
@@ -196,12 +206,7 @@
 
   /* ---------- level and EXP ---------- */
   function statGrowthNotice(){
-    var values=[];
-    STATS.forEach(function(s){
-      var value=S.statGrowth[s.key];
-      if(value!==undefined&&String(value).trim()) values.push(s.label+': '+value);
-    });
-    return values.length?' Stat growth: '+values.join(', ')+'.':'';
+    return S.statGrowth.trim()?' Stat growth: '+S.statGrowth:'';
   }
   function setExp(total,announce){
     var old=S.level; S.exp=Math.max(0,total); S.level=levelFor(S.exp);
@@ -264,15 +269,8 @@
   });
   var sh=''; SOCIAL.forEach(function(n){ sh+='<div class="sc"><b>'+n+'</b><input type="number" min="0" max="'+MAXSOC+'" inputmode="numeric" data-soc="'+n+'" aria-label="'+n+' rank"></div>'; });
   $('social').innerHTML=sh;
-  var gh=''; STATS.forEach(function(s){ gh+='<div><label for="growth-'+s.key+'">'+s.label+'</label><input id="growth-'+s.key+'" type="text" data-growth="'+s.key+'" aria-label="'+s.label+' growth value"></div>'; });
-  $('statGrowth').innerHTML=gh;
-  $('statGrowth').addEventListener('input',function(e){
-    var key=e.target.getAttribute('data-growth');
-    if(!key) return;
-    S.statGrowth[key]=e.target.value;
-    save();
-  });
-  STATS.forEach(function(s){ $('growth-'+s.key).value=S.statGrowth[s.key]===undefined?'':S.statGrowth[s.key]; });
+  $('statGrowth').value=S.statGrowth;
+  $('statGrowth').addEventListener('input',function(){ S.statGrowth=this.value; save(); });
   $('socLab').textContent='Social stats (rank 0 to '+MAXSOC+', +'+SOCBONUS+' to checks per rank)';
   $('social').addEventListener('input',function(e){ var n=e.target.getAttribute('data-soc'); if(!n) return; S.social[n]=num(e.target.value,0,MAXSOC); render(); });
   var th=''; T.forEach(function(v,i){ th+='<div class="r"><b>Lv '+(i+1)+'</b><span>'+fmt(v)+'</span></div>'; }); $('tbl').innerHTML=th;
@@ -303,6 +301,7 @@
     clearTimeout(timer); armed=false; this.textContent='Reset sheet'; S=fresh(); prev=null; deficit.hp=0; deficit.sp=0;
     document.querySelectorAll('[data-k]').forEach(function(el){ el.value=''; });
     document.querySelectorAll('[data-sk]').forEach(function(t){ t.value=''; });
+    $('statGrowth').value='';
     say('Sheet cleared.'); render();
   });
 

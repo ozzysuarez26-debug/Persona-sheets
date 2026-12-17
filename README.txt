@@ -51,8 +51,8 @@ COMMON CHANGES
       sheet.js > function calc() (marked THE FORMULAS).
 
   Enter stat growth values
-      Use the "Stat growth" fields below the sheet. The values belong to that persona,
-      are included in exported backups, and appear in the level-up message.
+      Enter a persona's growth text in the single "Stat growth" field below the sheet.
+      It is included in exported backups and appears in the level-up message.
 
   Change the EXP table
       config.js > expTable. One number per level, level 1 first. The sheet's max level
