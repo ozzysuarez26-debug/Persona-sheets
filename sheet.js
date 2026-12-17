@@ -184,8 +184,8 @@
     if(document.activeElement!==$('baseHP')) $('baseHP').value=S.baseHP;
     if(document.activeElement!==$('baseSP')) $('baseSP').value=S.baseSP;
     $('guts').value=S.social[GUTS]||0;
-    $('hpBoost').value=S.social[HPBOOST]||0;
-    $('spBoost').value=S.social[SPBOOST]||0;
+    if(document.activeElement!==$('hpBoost')) $('hpBoost').value=S.social[HPBOOST]||0;
+    if(document.activeElement!==$('spBoost')) $('spBoost').value=S.social[SPBOOST]||0;
     $('gym').value=S.social[GYMBONUS]||0;
     $('hpHow').innerHTML='<span class="hp-t">HP '+c.hp+'</span> = base '+S.baseHP+' + EN '+S.stats.EN+' + (⌊EN ÷ 5⌋ × level = '+c.hg+')'+(c.g?' + Guts '+(c.g*C.rules.gutsHPPerRank):'');
     $('spHow').innerHTML='<span class="sp-t">SP '+c.sp+'</span> = base '+S.baseSP+' + MA '+S.stats.MA+' + (⌊MA ÷ 5⌋ × half level, rounded down = '+c.sg+')';
@@ -230,8 +230,11 @@
   $('rest').addEventListener('click',function(){ var c=calc(); deficit.hp=0; deficit.sp=0; S.hpCur=c.hp; S.spCur=c.sp; render(); });
   $('baseHP').addEventListener('input',function(){ S.baseHP=num(this.value,0); render(); });
   $('baseSP').addEventListener('input',function(){ S.baseSP=num(this.value,0); render(); });
-  $('hpBoost').addEventListener('input',function(){ S.social[HPBOOST]=num(this.value,0,100); render(); });
-  $('spBoost').addEventListener('input',function(){ S.social[SPBOOST]=num(this.value,0,100); render(); });
+  $('hpBoost').addEventListener('input',function(){ if(this.value!=='') S.social[HPBOOST]=num(this.value,-100,100); render(); });
+  $('spBoost').addEventListener('input',function(){ if(this.value!=='') S.social[SPBOOST]=num(this.value,-100,100); render(); });
+  [['hpBoost',HPBOOST],['spBoost',SPBOOST]].forEach(function(p){
+    $(p[0]).addEventListener('blur',function(){ if(this.value==='') S.social[p[1]]=0; render(); });
+  });
   $('gym').addEventListener('input',function(){ S.social[GYMBONUS]=num(this.value,0,100); render(); });
   var gs=''; for(var g=0;g<=MAXSOC;g++) gs+='<option>'+g+'</option>'; $('guts').innerHTML=gs;
   $('guts').addEventListener('change',function(){ S.social[GUTS]=num(this.value,0,MAXSOC); render(); });
