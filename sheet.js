@@ -195,12 +195,20 @@
   }
 
   /* ---------- level and EXP ---------- */
+  function statGrowthNotice(){
+    var values=[];
+    STATS.forEach(function(s){
+      var value=S.statGrowth[s.key];
+      if(value!==undefined&&String(value).trim()) values.push(s.label+': '+value);
+    });
+    return values.length?' Stat growth: '+values.join(', ')+'.':'';
+  }
   function setExp(total,announce){
     var old=S.level; S.exp=Math.max(0,total); S.level=levelFor(S.exp);
-    if(announce&&S.level>old) say('Level up! You are now level '+S.level+'. Roll 2d10 for two random stat points and pick one more stat yourself.');
+    if(announce&&S.level>old) say('Level up! You are now level '+S.level+'. Roll 2d10 for two random stat points and pick one more stat yourself.'+statGrowthNotice());
     else if(S.level<old) say('Level changed to '+S.level+'.'); else say('');
   }
-  function setLevel(l){ l=num(l,1,MAXLV); if(l===S.level) return; S.level=l; S.exp=T[l-1]; say('Level set to '+l+'. EXP moved to '+fmt(S.exp)+', the minimum for this level.'); }
+  function setLevel(l){ var old=S.level; l=num(l,1,MAXLV); if(l===old) return; S.level=l; S.exp=T[l-1]; say('Level set to '+l+'. EXP moved to '+fmt(S.exp)+', the minimum for this level.'+(l>old?statGrowthNotice():'')); }
   $('lvIn').addEventListener('change',function(){ setLevel(this.value); render(); });
   // The EXP box shows commas (1,234,567). Commas are added as you type, and the cursor stays where you were.
   function digitsOnly(t){ return String(t).replace(/\D/g,''); }
@@ -256,7 +264,7 @@
   });
   var sh=''; SOCIAL.forEach(function(n){ sh+='<div class="sc"><b>'+n+'</b><input type="number" min="0" max="'+MAXSOC+'" inputmode="numeric" data-soc="'+n+'" aria-label="'+n+' rank"></div>'; });
   $('social').innerHTML=sh;
-  var gh=''; STATS.forEach(function(s){ gh+='<div><label for="growth-'+s.key+'">'+s.label+'</label><input id="growth-'+s.key+'" type="number" min="0" step="any" inputmode="decimal" data-growth="'+s.key+'" aria-label="'+s.label+' growth value"></div>'; });
+  var gh=''; STATS.forEach(function(s){ gh+='<div><label for="growth-'+s.key+'">'+s.label+'</label><input id="growth-'+s.key+'" type="text" data-growth="'+s.key+'" aria-label="'+s.label+' growth value"></div>'; });
   $('statGrowth').innerHTML=gh;
   $('statGrowth').addEventListener('input',function(e){
     var key=e.target.getAttribute('data-growth');

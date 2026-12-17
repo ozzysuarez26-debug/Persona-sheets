@@ -52,7 +52,7 @@ COMMON CHANGES
 
   Enter stat growth values
       Use the "Stat growth" fields below the sheet. The values belong to that persona,
-      are included in exported backups, and do not adjust stats automatically.
+      are included in exported backups, and appear in the level-up message.
 
   Change the EXP table
       config.js > expTable. One number per level, level 1 first. The sheet's max level
