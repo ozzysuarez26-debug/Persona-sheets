@@ -62,9 +62,9 @@
     var critMultiplier = (conditions.critTech && !conditions.mercilessCrits && !conditions.weakness) ? 2 : 1;
     var merciless = conditions.mercilessCrits ? 3 : 1;
     var weakness = (conditions.weakness && !conditions.mercilessCrits) ? 2 : 1;
-    var chargeConcentrate = conditions.chargeConcentrate ? 2.5 : 1;
+    var chargeCon = conditions.chargeConcentrate ? 2.5 : 1;
 
-    var damage = (dice * critMultiplier + bonus) * merciless * chargeConcentrate * weakness * buffMultiplier();
+    var damage = (dice * critMultiplier + bonus) * merciless * chargeCon * weakness * buffMultiplier();
 
     // Round down like the spreadsheet. The tiny extra stops decimal error (e.g. 69.99999999) from losing a point.
     return Math.floor(damage + 1e-9);
