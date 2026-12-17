@@ -17,7 +17,8 @@
     tarunda: false,
     rakunda: false,
     weakness: false,
-    chargeConcentrate: false
+    chargeConcentrate: false,
+    critZ
   };
 
   var opposingConditions = {
@@ -63,8 +64,18 @@
     var merciless = conditions.mercilessCrits ? 3 : 1;
     var weakness = (conditions.weakness && !conditions.mercilessCrits) ? 2 : 1;
     var chargeCon = conditions.chargeConcentrate ? 2.5 : 1;
+    var critZel = 1;
+    if(!conditions.critTech && !conditions.mercilessCrits && conditions.critZ)
+    {
+      critZel = 0.5;
+    }
+    else if((conditions.critTech || conditions.mercilessCrits) && conditions.critZ)
+    {
+        critZel = 1.5;
+    }
 
-    var damage = (dice * critMultiplier + bonus) * merciless * chargeCon * weakness * buffMultiplier();
+       
+    var damage = (dice * critMultiplier + bonus) * merciless * critZel * chargeCon * weakness * buffMultiplier();
 
     // Round down like the spreadsheet. The tiny extra stops decimal error (e.g. 69.99999999) from losing a point.
     return Math.floor(damage + 1e-9);
