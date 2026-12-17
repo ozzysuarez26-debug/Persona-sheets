@@ -123,8 +123,8 @@
   <h2 id="damageTitle">Damage Calculator</h2>
   <p class="how damage-intro">Enter your dice total and bonus, then tick the effects that apply. Totals round down.</p>
   <div class="damage-grid">
-    <div><label for="damageDice">Dice Damage</label><input id="damageDice" type="number" min="0" step="1" value="60" inputmode="numeric"></div>
-    <div><label for="damageBonus">Bonus</label><input id="damageBonus" type="number" step="1" value="40" inputmode="numeric"></div>
+    <div><label for="damageDice">Dice Damage</label><input id="damageDice" type="number" min="0" step="1" value="10" inputmode="numeric"></div>
+    <div><label for="damageBonus">Bonus</label><input id="damageBonus" type="number" step="1" value="5" inputmode="numeric"></div>
     <div class="damage-result"><span class="lab">Base Damage / Total Damage</span><output id="damageTotal" aria-live="polite">100</output></div>
   </div>
   <fieldset class="damage-options">
@@ -136,6 +136,7 @@
     <label><input type="checkbox" data-damage-condition="rakukaja"> Rakukaja</label>
     <label><input type="checkbox" data-damage-condition="rakunda"> Rakunda</label>
     <label><input type="checkbox" data-damage-condition="weakness"> Weakness</label>
+     <label><input type="checkbox" data-damage-condition="chargeConcentrate"> Charge/Concentrate </label>
   </fieldset>
   <p class="damage-formula" id="damageFormula" role="status" aria-live="polite">Base Damage (100) → Modified Total (100)</p>
 </section>
