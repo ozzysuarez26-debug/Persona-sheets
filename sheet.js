@@ -26,11 +26,11 @@
 
   /* ---------- a blank sheet ---------- */
   function fresh(){
-    var stats={}; STATS.forEach(function(s){ stats[s.key]=C.rules.startingStats; });
+    var stats={}, statGrowth={}; STATS.forEach(function(s){ stats[s.key]=C.rules.startingStats; statGrowth[s.key]=''; });
     var aff={}; AFFS.forEach(function(a){ aff[a.key]=''; });
     var sk=[]; ROWS.forEach(function(){ var r={}; COLS.forEach(function(c){ r[c.field]=''; }); sk.push(r); });
     var soc={}; SOCIAL.forEach(function(n){ soc[n]=0; });
-    return { arcana:'', signature:'', persona:'', player:'', ac:'', level:1, exp:0, stats:stats,
+    return { arcana:'', signature:'', persona:'', player:'', ac:'', level:1, exp:0, stats:stats, statGrowth:statGrowth,
              baseHP:C.rules.baseHP, baseSP:C.rules.baseSP, hpBoost:C.rules.hpBoost, spBoost:C.rules.spBoost, gym:C.rules.gym, hpCur:null, spCur:null,
              aff:aff, skills:sk, roles:{p:'',s:'',t:''}, social:soc, notes:'', visage:'' };
   }
@@ -256,6 +256,15 @@
   });
   var sh=''; SOCIAL.forEach(function(n){ sh+='<div class="sc"><b>'+n+'</b><input type="number" min="0" max="'+MAXSOC+'" inputmode="numeric" data-soc="'+n+'" aria-label="'+n+' rank"></div>'; });
   $('social').innerHTML=sh;
+  var gh=''; STATS.forEach(function(s){ gh+='<div><label for="growth-'+s.key+'">'+s.label+'</label><input id="growth-'+s.key+'" type="number" min="0" step="any" inputmode="decimal" data-growth="'+s.key+'" aria-label="'+s.label+' growth value"></div>'; });
+  $('statGrowth').innerHTML=gh;
+  $('statGrowth').addEventListener('input',function(e){
+    var key=e.target.getAttribute('data-growth');
+    if(!key) return;
+    S.statGrowth[key]=e.target.value;
+    save();
+  });
+  STATS.forEach(function(s){ $('growth-'+s.key).value=S.statGrowth[s.key]===undefined?'':S.statGrowth[s.key]; });
   $('socLab').textContent='Social stats (rank 0 to '+MAXSOC+', +'+SOCBONUS+' to checks per rank)';
   $('social').addEventListener('input',function(e){ var n=e.target.getAttribute('data-soc'); if(!n) return; S.social[n]=num(e.target.value,0,MAXSOC); render(); });
   var th=''; T.forEach(function(v,i){ th+='<div class="r"><b>Lv '+(i+1)+'</b><span>'+fmt(v)+'</span></div>'; }); $('tbl').innerHTML=th;

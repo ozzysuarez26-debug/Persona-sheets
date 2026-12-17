@@ -19,7 +19,7 @@ THE FILES
   index.html         the page layout and script loading order
   config.js          positions, affinity colors, rules and EXP table
   style.css          fonts, text sizes and colors
-  sheet.js           sheet behavior and calculations
+  sheet.js           sheet behavior and calculations, including saved per-persona stat growth reference values
   persona-manager.js multiple local personas and JSON backup/import
   background.jpg     your sheet artwork
 
@@ -49,6 +49,10 @@ COMMON CHANGES
 
   Change the HP or SP formula
       sheet.js > function calc() (marked THE FORMULAS).
+
+  Enter stat growth values
+      Use the "Stat growth" fields below the sheet. The values belong to that persona,
+      are included in exported backups, and do not adjust stats automatically.
 
   Change the EXP table
       config.js > expTable. One number per level, level 1 first. The sheet's max level
