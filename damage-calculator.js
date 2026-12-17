@@ -17,6 +17,8 @@
     tarunda: false,
     rakunda: false,
     weakness: false,
+    resis: false,
+    guard: false,
     chargeConcentrate: false,
     critZ: false
   };
@@ -25,7 +27,11 @@
     tarukaja: 'tarunda',
     tarunda: 'tarukaja',
     rakukaja: 'rakunda',
-    rakunda: 'rakukaja'
+    rakunda: 'rakukaja',
+    critTech: 'mercilessCrits',
+    mercilessCrits: 'critTech',
+    weakness: 'resis',
+    resis: 'weakness'
   };
 
   function numberFrom(input) {
@@ -62,7 +68,9 @@
     // Crit/Tech doubles the dice only when it is not replaced by Merciless Crits or Weakness.
     var critMultiplier = (conditions.critTech && !conditions.mercilessCrits && !conditions.weakness) ? 2 : 1;
     var merciless = conditions.mercilessCrits ? 3 : 1;
-    var weakness = (conditions.weakness && !conditions.mercilessCrits) ? 2 : 1;
+    var weakness = (conditions.weakness && !conditions.resis  && !conditions.mercilessCrits) ? 2 : 1;
+    var resis = (conditions.resis && !conditions.weakness ) ? 0.5 : 1;
+    var guard = conditions.guard ? 0.4 : 1;
     var chargeCon = conditions.chargeConcentrate ? 2.5 : 1;
     var critZel = 1;
     if(!conditions.critTech && !conditions.mercilessCrits && conditions.critZ)
@@ -75,7 +83,7 @@
     }
 
        
-    var damage = (dice * critMultiplier + bonus) * merciless * critZel * chargeCon * weakness * buffMultiplier();
+    var damage = (dice * critMultiplier + bonus) * merciless * guard * critZel * chargeCon * weakness * resis * buffMultiplier();
 
     // Round down like the spreadsheet. The tiny extra stops decimal error (e.g. 69.99999999) from losing a point.
     return Math.floor(damage + 1e-9);
