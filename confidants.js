@@ -264,9 +264,9 @@
      state.mainPersonaRanks.map(function (entry, index) {
         var rank = index + 1;
         return '<tr><th scope="row">Rank ' + rank + '</th>' +
-       //   '<td><textarea data-main-rank="' + index +
+        '<td><textarea data-main-rank="' + index +
         //  '" aria-label="Main persona rank ' + rank + ' notes" rows="2" placeholder="What does this rank do?">' +
-        //  escapeText(entry.notes) + '</textarea></td></tr>';
+         escapeText(entry.notes) + '</textarea></td></tr>';
       }).join('') + '</tbody></table></div>';
     mainPersonaList.addEventListener('input', function (event) {
       var field = event.target;
