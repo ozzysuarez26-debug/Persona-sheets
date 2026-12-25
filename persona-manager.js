@@ -6,6 +6,7 @@
   var REGISTRY_KEY = 'persona-sheet-personas-v1';
   var ACTIVE_KEY = REGISTRY_KEY + ':active';
   var INVENTORY_KEY = 'persona-sheet-shared-inventory-v1';
+  var CONFIDANTS_KEY = 'persona-sheet-shared-confidants-v1';
   var registry;
 
   function makeId() {
@@ -30,6 +31,43 @@
       }
     } catch (e) { /* Use an empty shared inventory when no saved inventory exists. */ }
     return emptyInventory();
+  }
+  function mergeConfidants(target, source) {
+    if (!source || typeof source !== 'object') return;
+    if (!target.arcanas || typeof target.arcanas !== 'object' || Array.isArray(target.arcanas)) target.arcanas = {};
+    var incomingRank = Number(source.personalRank);
+    if (Number.isInteger(incomingRank)) {
+      target.personalRank = Math.max(Number(target.personalRank) || 0, Math.max(0, Math.min(10, incomingRank)));
+    }
+    if (!source.arcanas || typeof source.arcanas !== 'object') return;
+    Object.keys(source.arcanas).forEach(function (arcana) {
+      var incoming = source.arcanas[arcana];
+      if (!Array.isArray(incoming)) return;
+      if (!Array.isArray(target.arcanas[arcana])) target.arcanas[arcana] = [];
+      incoming.slice(0, 10).forEach(function (rank, index) {
+        if (!rank || typeof rank !== 'object') return;
+        var existing = target.arcanas[arcana][index] || { completed: false, notes: '' };
+        target.arcanas[arcana][index] = {
+          completed: existing.completed === true || rank.completed === true,
+          notes: typeof rank.notes === 'string' && rank.notes ? rank.notes :
+            (typeof existing.notes === 'string' ? existing.notes : '')
+        };
+      });
+    });
+  }
+  function getSharedConfidants() {
+    try {
+      var stored = JSON.parse(localStorage.getItem(CONFIDANTS_KEY) || 'null');
+      if (stored && typeof stored === 'object' && !Array.isArray(stored)) {
+        return {
+          personalRank: Number.isInteger(Number(stored.personalRank)) ?
+            Math.max(0, Math.min(10, Number(stored.personalRank))) : 0,
+          arcanas: stored.arcanas && typeof stored.arcanas === 'object' && !Array.isArray(stored.arcanas) ?
+            stored.arcanas : {}
+        };
+      }
+    } catch (e) { return { personalRank: 0, arcanas: {} }; }
+    return { personalRank: 0, arcanas: {} };
   }
   function readRegistry() {
     try {
@@ -160,6 +198,7 @@
         version: 1,
         exportedAt: new Date().toISOString(),
         sharedInventory: getSharedInventory(),
+        sharedConfidants: getSharedConfidants(),
         personas: registry.personas.map(function (p) {
           var raw = localStorage.getItem(p.storageKey);
           var state = raw ? JSON.parse(raw) : {};
@@ -216,6 +255,11 @@
         var sharedInventory = getSharedInventory();
         mergeInventory(sharedInventory, importedInventory);
         localStorage.setItem(INVENTORY_KEY, JSON.stringify(sharedInventory));
+        if (backup.sharedConfidants && typeof backup.sharedConfidants === 'object') {
+          var sharedConfidants = getSharedConfidants();
+          mergeConfidants(sharedConfidants, backup.sharedConfidants);
+          localStorage.setItem(CONFIDANTS_KEY, JSON.stringify(sharedConfidants));
+        }
         refreshSelect();
         showError('Imported ' + imported.length + ' persona(s). Choose one from the list to open it.');
       } catch (e) {

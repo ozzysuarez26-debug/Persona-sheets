@@ -8,9 +8,11 @@ HOW TO USE
 
 MULTIPLE PERSONAS AND DEVICE TRANSFER
   Use the Personas and transfer panel below the sheet to create, select, rename,
-  or delete personas. Character sheets save separately, while inventory is shared
-  across all personas in this browser. Resetting a sheet does not clear the shared
-  inventory.
+  or delete personas. Character sheets save separately, while inventory and Arcana
+  Confidants progress are shared across all personas in this browser. Resetting a
+  sheet does not clear the shared data.
+  Arcana Confidants tracks completion and notes for ranks 1–10 of the 22 Major
+  Arcana, along with your personal rank. Its progress is included in backups.
   To move personas to another device, click Export personas and transfer the
   downloaded persona-sheets-backup.json file to that device. Open the same page
   there, click Import backup, and select the JSON file. This is a manual backup
@@ -23,6 +25,7 @@ THE FILES
   style.css          fonts, text sizes and colors
   sheet.js           sheet behavior and calculations, including saved per-persona stat growth reference values
   persona-manager.js multiple local personas and JSON backup/import
+  confidants.js      shared Major Arcana confidant progress
   background.jpg     your sheet artwork
 
 COMMON CHANGES
