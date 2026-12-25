@@ -3,30 +3,59 @@
   'use strict';
 
   var C = window.SHEET_CONFIG;
-  var KEY = C.storageKey;
+  var KEY = 'persona-sheet-shared-inventory-v1';
+  var REGISTRY_KEY = 'persona-sheet-personas-v1';
   var inventory = { weapons: [], armor: [], items: [] };
 
   function emptyInventory() {
     return { weapons: [], armor: [], items: [] };
   }
 
+  function mergeInventory(target, source) {
+    if (!source || typeof source !== 'object') return;
+    ['weapons', 'armor', 'items'].forEach(function (type) {
+      if (Array.isArray(source[type])) target[type] = target[type].concat(source[type]);
+    });
+  }
+
+  function migrateLegacyInventory() {
+    var keys = [C.storageKey];
+    try {
+      var registry = JSON.parse(localStorage.getItem(REGISTRY_KEY) || 'null');
+      if (registry && Array.isArray(registry.personas)) {
+        registry.personas.forEach(function (persona) {
+          if (persona && typeof persona.storageKey === 'string' && keys.indexOf(persona.storageKey) === -1) {
+            keys.push(persona.storageKey);
+          }
+        });
+      }
+    } catch (e) {}
+
+    var migrated = emptyInventory();
+    keys.forEach(function (key) {
+      try {
+        var state = JSON.parse(localStorage.getItem(key) || 'null');
+        if (state) mergeInventory(migrated, state.inventory);
+      } catch (e) {}
+    });
+    inventory = migrated;
+  }
+
   function load() {
     var state = null;
     try { state = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-    if (state && state.inventory) {
-      inventory = {
-        weapons: Array.isArray(state.inventory.weapons) ? state.inventory.weapons : [],
-        armor: Array.isArray(state.inventory.armor) ? state.inventory.armor : [],
-        items: Array.isArray(state.inventory.items) ? state.inventory.items : []
-      };
+    if (state && typeof state === 'object') {
+      inventory = emptyInventory();
+      mergeInventory(inventory, state);
+    } else {
+      migrateLegacyInventory();
+      save();
     }
   }
 
   function save() {
     try {
-      var state = JSON.parse(localStorage.getItem(KEY) || '{}');
-      state.inventory = inventory;
-      localStorage.setItem(KEY, JSON.stringify(state));
+      localStorage.setItem(KEY, JSON.stringify(inventory));
     } catch (e) {}
   }
 
@@ -173,12 +202,6 @@
   bindRows('weaponRows', 'weapons');
   bindRows('armorRows', 'armor');
   bindRows('itemRows', 'items');
-
-  window.addEventListener('persona-sheet-reset', function () {
-    inventory = emptyInventory();
-    save();
-    render();
-  });
 
   load();
   render();

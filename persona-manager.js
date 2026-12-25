@@ -5,10 +5,31 @@
   var CONFIG = window.SHEET_CONFIG;
   var REGISTRY_KEY = 'persona-sheet-personas-v1';
   var ACTIVE_KEY = REGISTRY_KEY + ':active';
+  var INVENTORY_KEY = 'persona-sheet-shared-inventory-v1';
   var registry;
 
   function makeId() {
     return 'p-' + (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+  }
+  function emptyInventory() {
+    return { weapons: [], armor: [], items: [] };
+  }
+  function mergeInventory(target, source) {
+    if (!source || typeof source !== 'object') return;
+    ['weapons', 'armor', 'items'].forEach(function (type) {
+      if (Array.isArray(source[type])) target[type] = target[type].concat(source[type]);
+    });
+  }
+  function getSharedInventory() {
+    try {
+      var inventory = JSON.parse(localStorage.getItem(INVENTORY_KEY) || 'null');
+      if (inventory && typeof inventory === 'object') {
+        var normalized = emptyInventory();
+        mergeInventory(normalized, inventory);
+        return normalized;
+      }
+    } catch (e) { /* Use an empty shared inventory when no saved inventory exists. */ }
+    return emptyInventory();
   }
   function readRegistry() {
     try {
@@ -138,9 +159,12 @@
         format: 'persona-sheets-backup',
         version: 1,
         exportedAt: new Date().toISOString(),
+        sharedInventory: getSharedInventory(),
         personas: registry.personas.map(function (p) {
           var raw = localStorage.getItem(p.storageKey);
-          return { name: p.name, state: raw ? JSON.parse(raw) : {} };
+          var state = raw ? JSON.parse(raw) : {};
+          delete state.inventory;
+          return { name: p.name, state: state };
         })
       };
       var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -179,9 +203,19 @@
             state: p.state
           };
         });
+        var importedInventory = emptyInventory();
+        if (Object.prototype.hasOwnProperty.call(backup, 'sharedInventory')) {
+          mergeInventory(importedInventory, backup.sharedInventory);
+        } else {
+          imported.forEach(function (p) { mergeInventory(importedInventory, p.state.inventory); });
+        }
+        imported.forEach(function (p) { delete p.state.inventory; });
         imported.forEach(function (p) { localStorage.setItem(p.storageKey, JSON.stringify(p.state)); });
         imported.forEach(function (p) { delete p.state; registry.personas.push(p); });
         persistRegistry();
+        var sharedInventory = getSharedInventory();
+        mergeInventory(sharedInventory, importedInventory);
+        localStorage.setItem(INVENTORY_KEY, JSON.stringify(sharedInventory));
         refreshSelect();
         showError('Imported ' + imported.length + ' persona(s). Choose one from the list to open it.');
       } catch (e) {

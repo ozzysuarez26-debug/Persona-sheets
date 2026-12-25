@@ -8,7 +8,9 @@ HOW TO USE
 
 MULTIPLE PERSONAS AND DEVICE TRANSFER
   Use the Personas and transfer panel below the sheet to create, select, rename,
-  or delete personas. Each persona saves separately in this browser.
+  or delete personas. Character sheets save separately, while inventory is shared
+  across all personas in this browser. Resetting a sheet does not clear the shared
+  inventory.
   To move personas to another device, click Export personas and transfer the
   downloaded persona-sheets-backup.json file to that device. Open the same page
   there, click Import backup, and select the JSON file. This is a manual backup
