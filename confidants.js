@@ -261,12 +261,12 @@
   if (mainPersonaList) {
     mainPersonaList.innerHTML = '<div class="confidant-table-wrap"><table class="confidant-table main-persona-table">' +
       '<thead><tr><th scope="col">Rank</th><th scope="col">What this rank does</th></tr></thead><tbody>' +
-      state.mainPersonaRanks.map(function (entry, index) {
+     state.mainPersonaRanks.map(function (entry, index) {
         var rank = index + 1;
         return '<tr><th scope="row">Rank ' + rank + '</th>' +
-          '<td><textarea data-main-rank="' + index +
-          '" aria-label="Main persona rank ' + rank + ' notes" rows="2" placeholder="What does this rank do?">' +
-          escapeText(entry.notes) + '</textarea></td></tr>';
+       //   '<td><textarea data-main-rank="' + index +
+        //  '" aria-label="Main persona rank ' + rank + ' notes" rows="2" placeholder="What does this rank do?">' +
+        //  escapeText(entry.notes) + '</textarea></td></tr>';
       }).join('') + '</tbody></table></div>';
     mainPersonaList.addEventListener('input', function (event) {
       var field = event.target;
