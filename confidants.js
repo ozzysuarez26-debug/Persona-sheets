@@ -3,7 +3,7 @@
   'use strict';
 
   var KEY = 'persona-sheet-shared-confidants-v1';
-  var DATA_VERSION = 2;
+  var DATA_VERSION = 3;
   var ARCANA = [
     'Fool', 'Magician', 'High Priestess', 'Empress', 'Emperor', 'Hierophant',
     'Lovers', 'Chariot', 'Justice', 'Hermit', 'Fortune', 'Strength',
@@ -124,12 +124,35 @@
     return notes;
   }
   function legacyMainPersonaNotes(rank) {
-    var notes = mainPersonaNotes(rank);
+    var notes = mainPersonaNotes(rank).replace('% off for this Arcana.', '% off Velvet Room services for this Arcana.');
     var effects = PLAYER_ARCANA_EFFECTS[rank];
     if (effects) {
       Object.keys(effects).forEach(function (name) { notes += ' ' + name + ': ' + effects[name]; });
     }
     return notes;
+  }
+
+  function universalPersonaNotes(rank) {
+    var negotiation = rank === 10 ? 15 : rank + 6;
+    var serviceDiscount = rank <= 2 ? 50 : rank <= 5 ? 60 : rank <= 8 ? 70 : 80;
+    var notes = '+' + negotiation + ' to persona negotiations; ' +
+      serviceDiscount + '% off for this Arcana.';
+    if (rank === 1) notes += ' Baton Pass: give your Once More to an ally within 60 feet.';
+    return notes;
+  }
+  function emptyPlayerArcanaRanks(name) {
+    return Array.from({ length: 10 }, function (_, index) {
+      var rank = index + 1;
+      return {
+        skills: PLAYER_ARCANA_EFFECTS[rank] && PLAYER_ARCANA_EFFECTS[rank][name] || '',
+        universal: universalPersonaNotes(rank)
+      };
+    });
+  }
+  function emptyPlayerArcanaData() {
+    var data = {};
+    PLAYER_ARCANA.forEach(function (name) { data[name] = emptyPlayerArcanaRanks(name); });
+    return data;
   }
 
   function emptyState() {
@@ -155,8 +178,8 @@
       dataVersion: DATA_VERSION,
       personalRank: 0,
       playerArcana: '',
-      arcanas: arcanas,
-      mainPersonaRanks: emptyRanks(mainPersonaNotes)
+      playerArcanaRanks: emptyPlayerArcanaData(),
+      arcanas: arcanas
     };
   }
 
@@ -181,15 +204,32 @@
           };
         });
       });
+      if (stored.playerArcanaRanks && typeof stored.playerArcanaRanks === 'object') {
+        PLAYER_ARCANA.forEach(function (name) {
+          var ranks = stored.playerArcanaRanks[name];
+          if (!Array.isArray(ranks)) return;
+          ranks.slice(0, 10).forEach(function (entry, index) {
+            if (!entry || typeof entry !== 'object') return;
+            state.playerArcanaRanks[name][index] = {
+              skills: typeof entry.skills === 'string' ? entry.skills : state.playerArcanaRanks[name][index].skills,
+              universal: typeof entry.universal === 'string' ? entry.universal : state.playerArcanaRanks[name][index].universal
+            };
+          });
+        });
+      }
       if (Array.isArray(stored.mainPersonaRanks)) {
         stored.mainPersonaRanks.slice(0, 10).forEach(function (entry, index) {
           if (!entry || typeof entry !== 'object') return;
-          state.mainPersonaRanks[index] = {
-            completed: entry.completed === true,
-            notes: typeof entry.notes === 'string' &&
-              (entry.notes && !(needsSeed && entry.notes === legacyMainPersonaNotes(index + 1)) || !needsSeed) ?
-              entry.notes : state.mainPersonaRanks[index].notes
-          };
+          var rank = index + 1;
+          var oldNotes = typeof entry.notes === 'string' ? entry.notes : '';
+          var isOldDefault = oldNotes === legacyMainPersonaNotes(rank) ||
+            oldNotes === mainPersonaNotes(rank) + (PLAYER_ARCANA_EFFECTS[rank] ?
+              ' ' + Object.keys(PLAYER_ARCANA_EFFECTS[rank]).map(function (name) {
+                return name + ': ' + PLAYER_ARCANA_EFFECTS[rank][name];
+              }).join(' ') : '');
+          if (needsSeed && state.playerArcana && !isOldDefault) {
+            state.playerArcanaRanks[state.playerArcana][index].skills = oldNotes;
+          }
         });
       }
       if (needsSeed) saveState(state);
@@ -215,35 +255,28 @@
     }).join('');
   rankSelect.value = state.personalRank;
 
-  var mainPersonaList = document.getElementById('mainPersonaRanks');
   var playerArcanaSelect = document.getElementById('playerArcanaSelect');
-  var playerArcanaSkills = document.getElementById('playerArcanaSkills');
-  var playerArcanaBenefits = document.getElementById('playerArcanaBenefits');
+  var playerArcanaRanks = document.getElementById('playerArcanaRanks');
   function renderPlayerArcanaAbilities() {
-    if (!playerArcanaSkills || !playerArcanaBenefits) return;
+    if (!playerArcanaRanks) return;
     if (PLAYER_ARCANA.indexOf(state.playerArcana) === -1) {
-      playerArcanaSkills.innerHTML = '<p class="how">Choose your player Arcana to see its rank abilities.</p>';
-      playerArcanaBenefits.value = '';
+      playerArcanaRanks.innerHTML = '<p class="how">Choose your player Arcana to see its rank abilities.</p>';
       return;
     }
-    var skillRows = Array.from({ length: 10 }, function (_, index) {
+    var rows = state.playerArcanaRanks[state.playerArcana].map(function (entry, index) {
       var rank = index + 1;
-      var arcanaEffect = PLAYER_ARCANA_EFFECTS[rank] && PLAYER_ARCANA_EFFECTS[rank][state.playerArcana];
-      return '<tr><th scope="row">Rank ' + rank + '</th><td>' +
-        (arcanaEffect ? escapeText(arcanaEffect) : '—') + '</td></tr>';
+      return '<tr><th scope="row">Rank ' + rank + '</th>' +
+        '<td><textarea data-player-rank="' + index + '" data-player-field="skills" aria-label="Rank ' +
+        rank + ' main skills" rows="2" placeholder="Add this rank’s main skills">' +
+        escapeText(entry.skills) + '</textarea></td>' +
+        '<td><textarea data-player-rank="' + index + '" data-player-field="universal" aria-label="Rank ' +
+        rank + ' universal benefits" rows="2" placeholder="Add universal benefits for this rank">' +
+        escapeText(entry.universal) + '</textarea></td></tr>';
     }).join('');
-    playerArcanaSkills.innerHTML = '<div class="confidant-table-wrap"><table class="confidant-table">' +
+    playerArcanaRanks.innerHTML = '<div class="confidant-table-wrap"><table class="confidant-table player-rank-table">' +
       '<thead><tr><th scope="col">Rank</th><th scope="col">' + escapeText(state.playerArcana) +
-      ' skills</th></tr></thead><tbody>' + skillRows + '</tbody></table></div>';
-    playerArcanaBenefits.value = Array.from({ length: 10 }, function (_, index) {
-      var rank = index + 1;
-      var negotiation = rank === 10 ? 15 : rank + 6;
-      var serviceDiscount = rank <= 2 ? 50 : rank <= 5 ? 60 : rank <= 8 ? 70 : 80;
-      var line = 'Rank ' + rank + ': +' + negotiation +
-        ' to persona negotiations; ' + serviceDiscount + '% off for this Arcana.';
-      if (rank === 1) line += ' Baton Pass: give your Once More to an ally within 60 ft.';
-      return line;
-    }).join('\n');
+      ' main skills</th><th scope="col">Universal benefits</th></tr></thead><tbody>' +
+      rows + '</tbody></table></div>';
   }
   if (playerArcanaSelect) {
     playerArcanaSelect.innerHTML = '<option value="">Select a player Arcana</option>' +
@@ -258,26 +291,6 @@
     });
     renderPlayerArcanaAbilities();
   }
-  if (mainPersonaList) {
-    mainPersonaList.innerHTML = '<div class="confidant-table-wrap"><table class="confidant-table main-persona-table">' +
-      '<thead><tr><th scope="col">Rank</th><th scope="col">What this rank does</th></tr></thead><tbody>' +
-     state.mainPersonaRanks.map(function (entry, index) {
-        var rank = index + 1;
-        return '<tr><th scope="row">Rank ' + rank + '</th>' +
-        '<td><textarea data-main-rank="' + index +
-        //  '" aria-label="Main persona rank ' + rank + ' notes" rows="2" placeholder="What does this rank do?">' +
-         escapeText(entry.notes) + '</textarea></td></tr>';
-      }).join('') + '</tbody></table></div>';
-    mainPersonaList.addEventListener('input', function (event) {
-      var field = event.target;
-      var index = Number(field.getAttribute('data-main-rank'));
-      if (field.getAttribute('data-main-rank') === null || index < 0 || index > 9) return;
-      if (field.tagName !== 'TEXTAREA') return;
-      state.mainPersonaRanks[index].notes = field.value;
-      save();
-    });
-  }
-
   list.innerHTML = ARCANA.map(function (name) {
     var rows = state.arcanas[name].map(function (entry, index) {
       var rank = index + 1;
@@ -317,4 +330,16 @@
     else return;
     save();
   });
+
+  if (playerArcanaRanks) {
+    playerArcanaRanks.addEventListener('input', function (event) {
+      var field = event.target;
+      var index = Number(field.getAttribute('data-player-rank'));
+      var type = field.getAttribute('data-player-field');
+      if (!state.playerArcanaRanks[state.playerArcana] || index < 0 || index > 9 ||
+          (type !== 'skills' && type !== 'universal') || field.tagName !== 'TEXTAREA') return;
+      state.playerArcanaRanks[state.playerArcana][index][type] = field.value;
+      save();
+    });
+  }
 })();

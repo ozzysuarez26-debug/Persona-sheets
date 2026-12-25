@@ -7,6 +7,7 @@
   var ACTIVE_KEY = REGISTRY_KEY + ':active';
   var INVENTORY_KEY = 'persona-sheet-shared-inventory-v1';
   var CONFIDANTS_KEY = 'persona-sheet-shared-confidants-v1';
+  var PLAYER_ARCANA = ['Tower', 'Moon', 'Death', 'Judgement', 'Strength', 'Fool', 'High Priestess', 'World'];
   var registry;
 
   function makeId() {
@@ -51,6 +52,26 @@
     target.dataVersion = Math.max(Number(target.dataVersion) || 0, Number(source.dataVersion) || 0);
     if (!target.arcanas || typeof target.arcanas !== 'object' || Array.isArray(target.arcanas)) target.arcanas = {};
     if (!target.playerArcana && typeof source.playerArcana === 'string') target.playerArcana = source.playerArcana;
+    if (!target.playerArcanaRanks || typeof target.playerArcanaRanks !== 'object' || Array.isArray(target.playerArcanaRanks)) {
+      target.playerArcanaRanks = {};
+    }
+    if (source.playerArcanaRanks && typeof source.playerArcanaRanks === 'object') {
+      PLAYER_ARCANA.forEach(function (arcana) {
+        var incomingRanks = source.playerArcanaRanks[arcana];
+        if (!Array.isArray(incomingRanks)) return;
+        if (!Array.isArray(target.playerArcanaRanks[arcana])) target.playerArcanaRanks[arcana] = [];
+        incomingRanks.slice(0, 10).forEach(function (rank, index) {
+          if (!rank || typeof rank !== 'object') return;
+          var existing = target.playerArcanaRanks[arcana][index] || {};
+          target.playerArcanaRanks[arcana][index] = {
+            skills: typeof rank.skills === 'string' && rank.skills ? rank.skills :
+              (typeof existing.skills === 'string' ? existing.skills : ''),
+            universal: typeof rank.universal === 'string' && rank.universal ? rank.universal :
+              (typeof existing.universal === 'string' ? existing.universal : '')
+          };
+        });
+      });
+    }
     var incomingRank = Number(source.personalRank);
     if (Number.isInteger(incomingRank)) {
       target.personalRank = Math.max(Number(target.personalRank) || 0, Math.max(0, Math.min(10, incomingRank)));
@@ -82,11 +103,21 @@
           playerArcana: typeof stored.playerArcana === 'string' ? stored.playerArcana : '',
           arcanas: stored.arcanas && typeof stored.arcanas === 'object' && !Array.isArray(stored.arcanas) ?
             stored.arcanas : {},
-          mainPersonaRanks: normalizeRankSlots(stored.mainPersonaRanks)
+          mainPersonaRanks: normalizeRankSlots(stored.mainPersonaRanks),
+          playerArcanaRanks: stored.playerArcanaRanks && typeof stored.playerArcanaRanks === 'object' &&
+            !Array.isArray(stored.playerArcanaRanks) ? stored.playerArcanaRanks : {}
         };
       }
-    } catch (e) { return { dataVersion: 0, personalRank: 0, playerArcana: '', arcanas: {}, mainPersonaRanks: normalizeRankSlots([]) }; }
-    return { dataVersion: 0, personalRank: 0, playerArcana: '', arcanas: {}, mainPersonaRanks: normalizeRankSlots([]) };
+    } catch (e) {
+      return {
+        dataVersion: 0, personalRank: 0, playerArcana: '', arcanas: {},
+        mainPersonaRanks: normalizeRankSlots([]), playerArcanaRanks: {}
+      };
+    }
+    return {
+      dataVersion: 0, personalRank: 0, playerArcana: '', arcanas: {},
+      mainPersonaRanks: normalizeRankSlots([]), playerArcanaRanks: {}
+    };
   }
   function readRegistry() {
     try {
