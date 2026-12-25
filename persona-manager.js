@@ -50,6 +50,7 @@
     if (!source || typeof source !== 'object') return;
     target.dataVersion = Math.max(Number(target.dataVersion) || 0, Number(source.dataVersion) || 0);
     if (!target.arcanas || typeof target.arcanas !== 'object' || Array.isArray(target.arcanas)) target.arcanas = {};
+    if (!target.playerArcana && typeof source.playerArcana === 'string') target.playerArcana = source.playerArcana;
     var incomingRank = Number(source.personalRank);
     if (Number.isInteger(incomingRank)) {
       target.personalRank = Math.max(Number(target.personalRank) || 0, Math.max(0, Math.min(10, incomingRank)));
@@ -78,13 +79,14 @@
           dataVersion: Number(stored.dataVersion) || 0,
           personalRank: Number.isInteger(Number(stored.personalRank)) ?
             Math.max(0, Math.min(10, Number(stored.personalRank))) : 0,
+          playerArcana: typeof stored.playerArcana === 'string' ? stored.playerArcana : '',
           arcanas: stored.arcanas && typeof stored.arcanas === 'object' && !Array.isArray(stored.arcanas) ?
             stored.arcanas : {},
           mainPersonaRanks: normalizeRankSlots(stored.mainPersonaRanks)
         };
       }
-    } catch (e) { return { dataVersion: 0, personalRank: 0, arcanas: {}, mainPersonaRanks: normalizeRankSlots([]) }; }
-    return { dataVersion: 0, personalRank: 0, arcanas: {}, mainPersonaRanks: normalizeRankSlots([]) };
+    } catch (e) { return { dataVersion: 0, personalRank: 0, playerArcana: '', arcanas: {}, mainPersonaRanks: normalizeRankSlots([]) }; }
+    return { dataVersion: 0, personalRank: 0, playerArcana: '', arcanas: {}, mainPersonaRanks: normalizeRankSlots([]) };
   }
   function readRegistry() {
     try {

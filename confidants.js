@@ -3,7 +3,7 @@
   'use strict';
 
   var KEY = 'persona-sheet-shared-confidants-v1';
-  var DATA_VERSION = 1;
+  var DATA_VERSION = 2;
   var ARCANA = [
     'Fool', 'Magician', 'High Priestess', 'Empress', 'Emperor', 'Hierophant',
     'Lovers', 'Chariot', 'Justice', 'Hermit', 'Fortune', 'Strength',
@@ -11,6 +11,9 @@
     'Sun', 'Judgement', 'World', 'Faith'
   ];
   var ARCANA_LABELS = { Fortune: 'Wheel of Fortune' };
+  var PLAYER_ARCANA = [
+    'Tower', 'Moon', 'Death', 'Judgement', 'Strength', 'Fool', 'High Priestess', 'World'
+  ];
   var CONFIDANT_EFFECTS = {
     Empress: {
       1: 'Unlocks access to her experimental drugs.',
@@ -112,6 +115,23 @@
     }
   };
 
+  function mainPersonaNotes(rank) {
+    var negotiation = rank === 10 ? 15 : rank + 6;
+    var serviceDiscount = rank <= 2 ? 50 : rank <= 5 ? 60 : rank <= 8 ? 70 : 80;
+    var notes = 'Universal player-Arcana benefits: +' + negotiation +
+      ' to persona negotiations and ' + serviceDiscount + '% off Velvet Room services for this Arcana.';
+    if (rank === 1) notes += ' Baton Pass: give your Once More to an ally within 60 feet.';
+    return notes;
+  }
+  function legacyMainPersonaNotes(rank) {
+    var notes = mainPersonaNotes(rank);
+    var effects = PLAYER_ARCANA_EFFECTS[rank];
+    if (effects) {
+      Object.keys(effects).forEach(function (name) { notes += ' ' + name + ': ' + effects[name]; });
+    }
+    return notes;
+  }
+
   function emptyState() {
     var arcanas = {};
     function emptyRanks(notesForRank) {
@@ -128,26 +148,13 @@
       }
       return notes || '';
     }
-    function mainPersonaNotes(rank) {
-      var negotiation = rank === 10 ? 15 : rank + 6;
-      var serviceDiscount = rank <= 2 ? 50 : rank <= 5 ? 60 : rank <= 8 ? 70 : 80;
-      var notes = 'Universal player-Arcana benefits: +' + negotiation +
-        ' to persona negotiations and ' + serviceDiscount + '% off Velvet Room services for this Arcana.';
-      if (rank === 1) {
-        notes += ' Baton Pass: give your Once More to an ally within 60 feet.';
-      }
-      var effects = PLAYER_ARCANA_EFFECTS[rank];
-      if (effects) {
-        Object.keys(effects).forEach(function (name) { notes += ' ' + name + ': ' + effects[name]; });
-      }
-      return notes;
-    }
     ARCANA.forEach(function (name) {
       arcanas[name] = emptyRanks(function (rank) { return confidantNotes(name, rank); });
     });
     return {
       dataVersion: DATA_VERSION,
       personalRank: 0,
+      playerArcana: '',
       arcanas: arcanas,
       mainPersonaRanks: emptyRanks(mainPersonaNotes)
     };
@@ -161,6 +168,7 @@
       var needsSeed = Number(stored.dataVersion || 0) < DATA_VERSION;
       var rank = Number(stored.personalRank);
       state.personalRank = Number.isInteger(rank) ? Math.max(0, Math.min(10, rank)) : 0;
+      if (PLAYER_ARCANA.indexOf(stored.playerArcana) !== -1) state.playerArcana = stored.playerArcana;
       ARCANA.forEach(function (name) {
         var ranks = stored.arcanas && stored.arcanas[name];
         if (!Array.isArray(ranks)) return;
@@ -178,7 +186,8 @@
           if (!entry || typeof entry !== 'object') return;
           state.mainPersonaRanks[index] = {
             completed: entry.completed === true,
-            notes: typeof entry.notes === 'string' && (entry.notes || !needsSeed) ?
+            notes: typeof entry.notes === 'string' &&
+              (entry.notes && !(needsSeed && entry.notes === legacyMainPersonaNotes(index + 1)) || !needsSeed) ?
               entry.notes : state.mainPersonaRanks[index].notes
           };
         });
@@ -207,6 +216,44 @@
   rankSelect.value = state.personalRank;
 
   var mainPersonaList = document.getElementById('mainPersonaRanks');
+  var playerArcanaSelect = document.getElementById('playerArcanaSelect');
+  var playerArcanaAbilities = document.getElementById('playerArcanaAbilities');
+  function renderPlayerArcanaAbilities() {
+    if (!playerArcanaAbilities) return;
+    if (PLAYER_ARCANA.indexOf(state.playerArcana) === -1) {
+      playerArcanaAbilities.innerHTML = '<p class="how">Choose your player Arcana to see its rank abilities.</p>';
+      return;
+    }
+    var rows = Array.from({ length: 10 }, function (_, index) {
+      var rank = index + 1;
+      var negotiation = rank === 10 ? 15 : rank + 6;
+      var serviceDiscount = rank <= 2 ? 50 : rank <= 5 ? 60 : rank <= 8 ? 70 : 80;
+      var notes = 'Universal: +' + negotiation +
+        ' to persona negotiations; ' + serviceDiscount + '% off Velvet Room services for this Arcana.';
+      if (rank === 1) notes += ' Baton Pass: give your Once More to an ally within 60 feet.';
+      var arcanaEffect = PLAYER_ARCANA_EFFECTS[rank] && PLAYER_ARCANA_EFFECTS[rank][state.playerArcana];
+      if (arcanaEffect) notes += ' ' + arcanaEffect;
+      else if (rank > 1 && rank < 5) notes += ' No additional ability is listed for this Arcana at this rank.';
+      else if (rank >= 5) notes += ' No additional ability is listed for this rank.';
+      return '<tr><th scope="row">Rank ' + rank + '</th><td>' + escapeText(notes) + '</td></tr>';
+    }).join('');
+    playerArcanaAbilities.innerHTML = '<div class="confidant-table-wrap"><table class="confidant-table">' +
+      '<thead><tr><th scope="col">Rank</th><th scope="col">' + escapeText(state.playerArcana) +
+      ' abilities</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+  if (playerArcanaSelect) {
+    playerArcanaSelect.innerHTML = '<option value="">Select a player Arcana</option>' +
+      PLAYER_ARCANA.map(function (name) {
+        return '<option value="' + escapeText(name) + '">' + escapeText(name) + '</option>';
+      }).join('');
+    playerArcanaSelect.value = state.playerArcana;
+    playerArcanaSelect.addEventListener('change', function () {
+      state.playerArcana = PLAYER_ARCANA.indexOf(playerArcanaSelect.value) === -1 ? '' : playerArcanaSelect.value;
+      save();
+      renderPlayerArcanaAbilities();
+    });
+    renderPlayerArcanaAbilities();
+  }
   if (mainPersonaList) {
     mainPersonaList.innerHTML = '<div class="confidant-table-wrap"><table class="confidant-table">' +
       '<thead><tr><th scope="col">Rank</th><th scope="col">Reached</th>' +

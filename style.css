@@ -123,6 +123,8 @@ details summary{cursor:pointer;font-weight:600;padding:2px 0}
 /* ---------- shared arcana confidant tracker ---------- */
 .self-rank{max-width:320px;margin:16px 0}
 .self-rank select{width:100%}
+.player-arcana-choice{margin:8px 12px 12px;max-width:320px}
+.player-arcana-abilities{padding:0 10px 10px}
 .confidant-list{display:grid;gap:8px;margin-top:16px}
 .confidant-arcana{border:1px solid var(--line);border-radius:8px;background:var(--panel)}
 .confidant-arcana summary{padding:10px 12px;font-weight:700}
