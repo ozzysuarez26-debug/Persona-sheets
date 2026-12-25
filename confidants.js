@@ -131,7 +131,7 @@
     var serviceDiscount = rank <= 2 ? 50 : rank <= 5 ? 60 : rank <= 8 ? 70 : 80;
     var notes = 'Universal player-Arcana benefits: +' + negotiation +
       ' to persona negotiations and ' + serviceDiscount + '% off for this Arcana.';
-    if (rank === 1) notes += ' Baton Pass: give your Once More to an ally within 60 feet.';
+   // if (rank === 1) notes += ' Baton Pass: give your Once More to an ally within 60 feet.';
     return notes;
   }
   function legacyMainPersonaNotes(rank) {
