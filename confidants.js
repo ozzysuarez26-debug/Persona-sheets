@@ -83,6 +83,17 @@
     }
   };
   var PLAYER_ARCANA_EFFECTS = {
+
+     1: {
+      Tower: 'Baton Pass: give your Once More to an ally within 60 feet.',
+      Moon: 'Baton Pass: give your Once More to an ally within 60 feet..',
+      Death: 'Baton Pass: give your Once More to an ally within 60 feet.',
+      Judgement: 'Baton Pass: give your Once More to an ally within 60 feet.',
+      Strength: 'Baton Pass: give your Once More to an ally within 60 feet.',
+      Fool: 'Baton Pass: give your Once More to an ally within 60 feet.',
+      'High Priestess': 'Baton Pass: give your Once More to an ally within 60 feet.',
+      World: 'Baton Pass: give your Once More to an ally within 60 feet.'
+    },
     2: {
       Tower: 'Protect from Death: use a reaction to take damage in place of an ally within 10 feet.',
       Moon: 'Map Analysis: make a Proficiency or Knowledge check to reveal more of a zone map on entry.',
