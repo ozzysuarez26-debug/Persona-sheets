@@ -138,6 +138,7 @@ details summary{cursor:pointer;font-weight:600;padding:2px 0}
 .confidant-table thead th{font-size:.8rem;color:var(--muted)}
 .confidant-table tbody th{width:82px;white-space:nowrap;font-size:.88rem}
 .confidant-table td:nth-child(2){width:82px;text-align:center}
+.main-persona-table td:nth-child(2){width:auto;text-align:left}
 .confidant-table input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--accent)}
 .confidant-table textarea{display:block;width:100%;min-height:44px;resize:vertical;font-size:.88rem}
 

@@ -259,15 +259,11 @@
     renderPlayerArcanaAbilities();
   }
   if (mainPersonaList) {
-    mainPersonaList.innerHTML = '<div class="confidant-table-wrap"><table class="confidant-table">' +
-      '<thead><tr><th scope="col">Rank</th><th scope="col">Reached</th>' +
-      '<th scope="col">What this rank does</th></tr></thead><tbody>' +
+    mainPersonaList.innerHTML = '<div class="confidant-table-wrap"><table class="confidant-table main-persona-table">' +
+      '<thead><tr><th scope="col">Rank</th><th scope="col">What this rank does</th></tr></thead><tbody>' +
       state.mainPersonaRanks.map(function (entry, index) {
         var rank = index + 1;
         return '<tr><th scope="row">Rank ' + rank + '</th>' +
-          '<td><input type="checkbox" data-main-rank="' + index +
-          '" aria-label="Main persona rank ' + rank + ' reached"' +
-          (entry.completed ? ' checked' : '') + '></td>' +
           '<td><textarea data-main-rank="' + index +
           '" aria-label="Main persona rank ' + rank + ' notes" rows="2" placeholder="What does this rank do?">' +
           escapeText(entry.notes) + '</textarea></td></tr>';
@@ -276,9 +272,8 @@
       var field = event.target;
       var index = Number(field.getAttribute('data-main-rank'));
       if (field.getAttribute('data-main-rank') === null || index < 0 || index > 9) return;
-      if (field.type === 'checkbox') state.mainPersonaRanks[index].completed = field.checked;
-      else if (field.tagName === 'TEXTAREA') state.mainPersonaRanks[index].notes = field.value;
-      else return;
+      if (field.tagName !== 'TEXTAREA') return;
+      state.mainPersonaRanks[index].notes = field.value;
       save();
     });
   }
