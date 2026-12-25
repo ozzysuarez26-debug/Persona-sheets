@@ -12,12 +12,15 @@
 
   function emptyState() {
     var arcanas = {};
-    ARCANA.forEach(function (name) {
-      arcanas[name] = Array.from({ length: 10 }, function () {
+    function emptyRanks() {
+      return Array.from({ length: 10 }, function () {
         return { completed: false, notes: '' };
       });
+    }
+    ARCANA.forEach(function (name) {
+      arcanas[name] = emptyRanks();
     });
-    return { personalRank: 0, arcanas: arcanas };
+    return { personalRank: 0, arcanas: arcanas, mainPersonaRanks: emptyRanks() };
   }
 
   function load() {
@@ -38,6 +41,15 @@
           };
         });
       });
+      if (Array.isArray(stored.mainPersonaRanks)) {
+        stored.mainPersonaRanks.slice(0, 10).forEach(function (entry, index) {
+          if (!entry || typeof entry !== 'object') return;
+          state.mainPersonaRanks[index] = {
+            completed: entry.completed === true,
+            notes: typeof entry.notes === 'string' ? entry.notes : ''
+          };
+        });
+      }
     } catch (e) {}
     return state;
   }
@@ -56,6 +68,32 @@
       return '<option value="' + (index + 1) + '">Rank ' + (index + 1) + '</option>';
     }).join('');
   rankSelect.value = state.personalRank;
+
+  var mainPersonaList = document.getElementById('mainPersonaRanks');
+  if (mainPersonaList) {
+    mainPersonaList.innerHTML = '<div class="confidant-table-wrap"><table class="confidant-table">' +
+      '<thead><tr><th scope="col">Rank</th><th scope="col">Reached</th>' +
+      '<th scope="col">What this rank does</th></tr></thead><tbody>' +
+      state.mainPersonaRanks.map(function (entry, index) {
+        var rank = index + 1;
+        return '<tr><th scope="row">Rank ' + rank + '</th>' +
+          '<td><input type="checkbox" data-main-rank="' + index +
+          '" aria-label="Main persona rank ' + rank + ' reached"' +
+          (entry.completed ? ' checked' : '') + '></td>' +
+          '<td><textarea data-main-rank="' + index +
+          '" aria-label="Main persona rank ' + rank + ' notes" rows="2" placeholder="What does this rank do?">' +
+          escapeText(entry.notes) + '</textarea></td></tr>';
+      }).join('') + '</tbody></table></div>';
+    mainPersonaList.addEventListener('input', function (event) {
+      var field = event.target;
+      var index = Number(field.getAttribute('data-main-rank'));
+      if (field.getAttribute('data-main-rank') === null || index < 0 || index > 9) return;
+      if (field.type === 'checkbox') state.mainPersonaRanks[index].completed = field.checked;
+      else if (field.tagName === 'TEXTAREA') state.mainPersonaRanks[index].notes = field.value;
+      else return;
+      save();
+    });
+  }
 
   list.innerHTML = ARCANA.map(function (name) {
     var rows = state.arcanas[name].map(function (entry, index) {

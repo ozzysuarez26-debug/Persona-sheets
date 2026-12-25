@@ -21,6 +21,20 @@
       if (Array.isArray(source[type])) target[type] = target[type].concat(source[type]);
     });
   }
+  function mergeRankSlots(existingRanks, incomingRanks) {
+    var merged = Array.isArray(existingRanks) ? existingRanks.slice(0, 10) : [];
+    if (!Array.isArray(incomingRanks)) return merged;
+    incomingRanks.slice(0, 10).forEach(function (rank, index) {
+      if (!rank || typeof rank !== 'object') return;
+      var existing = merged[index] || { completed: false, notes: '' };
+      merged[index] = {
+        completed: existing.completed === true || rank.completed === true,
+        notes: typeof rank.notes === 'string' && rank.notes ? rank.notes :
+          (typeof existing.notes === 'string' ? existing.notes : '')
+      };
+    });
+    return merged;
+  }
   function getSharedInventory() {
     try {
       var inventory = JSON.parse(localStorage.getItem(INVENTORY_KEY) || 'null');
@@ -39,20 +53,20 @@
     if (Number.isInteger(incomingRank)) {
       target.personalRank = Math.max(Number(target.personalRank) || 0, Math.max(0, Math.min(10, incomingRank)));
     }
-    if (!source.arcanas || typeof source.arcanas !== 'object') return;
-    Object.keys(source.arcanas).forEach(function (arcana) {
-      var incoming = source.arcanas[arcana];
-      if (!Array.isArray(incoming)) return;
-      if (!Array.isArray(target.arcanas[arcana])) target.arcanas[arcana] = [];
-      incoming.slice(0, 10).forEach(function (rank, index) {
-        if (!rank || typeof rank !== 'object') return;
-        var existing = target.arcanas[arcana][index] || { completed: false, notes: '' };
-        target.arcanas[arcana][index] = {
-          completed: existing.completed === true || rank.completed === true,
-          notes: typeof rank.notes === 'string' && rank.notes ? rank.notes :
-            (typeof existing.notes === 'string' ? existing.notes : '')
-        };
+    target.mainPersonaRanks = mergeRankSlots(target.mainPersonaRanks, source.mainPersonaRanks);
+    if (source.arcanas && typeof source.arcanas === 'object') {
+      Object.keys(source.arcanas).forEach(function (arcana) {
+        target.arcanas[arcana] = mergeRankSlots(target.arcanas[arcana], source.arcanas[arcana]);
       });
+    }
+  }
+  function normalizeRankSlots(ranks) {
+    return Array.from({ length: 10 }, function (_, index) {
+      var rank = Array.isArray(ranks) ? ranks[index] : null;
+      return rank && typeof rank === 'object' ? {
+        completed: rank.completed === true,
+        notes: typeof rank.notes === 'string' ? rank.notes : ''
+      } : { completed: false, notes: '' };
     });
   }
   function getSharedConfidants() {
@@ -63,11 +77,12 @@
           personalRank: Number.isInteger(Number(stored.personalRank)) ?
             Math.max(0, Math.min(10, Number(stored.personalRank))) : 0,
           arcanas: stored.arcanas && typeof stored.arcanas === 'object' && !Array.isArray(stored.arcanas) ?
-            stored.arcanas : {}
+            stored.arcanas : {},
+          mainPersonaRanks: normalizeRankSlots(stored.mainPersonaRanks)
         };
       }
-    } catch (e) { return { personalRank: 0, arcanas: {} }; }
-    return { personalRank: 0, arcanas: {} };
+    } catch (e) { return { personalRank: 0, arcanas: {}, mainPersonaRanks: normalizeRankSlots([]) }; }
+    return { personalRank: 0, arcanas: {}, mainPersonaRanks: normalizeRankSlots([]) };
   }
   function readRegistry() {
     try {
