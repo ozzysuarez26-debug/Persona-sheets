@@ -48,6 +48,7 @@
   }
   function mergeConfidants(target, source) {
     if (!source || typeof source !== 'object') return;
+    target.dataVersion = Math.max(Number(target.dataVersion) || 0, Number(source.dataVersion) || 0);
     if (!target.arcanas || typeof target.arcanas !== 'object' || Array.isArray(target.arcanas)) target.arcanas = {};
     var incomingRank = Number(source.personalRank);
     if (Number.isInteger(incomingRank)) {
@@ -74,6 +75,7 @@
       var stored = JSON.parse(localStorage.getItem(CONFIDANTS_KEY) || 'null');
       if (stored && typeof stored === 'object' && !Array.isArray(stored)) {
         return {
+          dataVersion: Number(stored.dataVersion) || 0,
           personalRank: Number.isInteger(Number(stored.personalRank)) ?
             Math.max(0, Math.min(10, Number(stored.personalRank))) : 0,
           arcanas: stored.arcanas && typeof stored.arcanas === 'object' && !Array.isArray(stored.arcanas) ?
@@ -81,8 +83,8 @@
           mainPersonaRanks: normalizeRankSlots(stored.mainPersonaRanks)
         };
       }
-    } catch (e) { return { personalRank: 0, arcanas: {}, mainPersonaRanks: normalizeRankSlots([]) }; }
-    return { personalRank: 0, arcanas: {}, mainPersonaRanks: normalizeRankSlots([]) };
+    } catch (e) { return { dataVersion: 0, personalRank: 0, arcanas: {}, mainPersonaRanks: normalizeRankSlots([]) }; }
+    return { dataVersion: 0, personalRank: 0, arcanas: {}, mainPersonaRanks: normalizeRankSlots([]) };
   }
   function readRegistry() {
     try {

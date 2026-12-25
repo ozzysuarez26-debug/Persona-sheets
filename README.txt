@@ -11,9 +11,10 @@ MULTIPLE PERSONAS AND DEVICE TRANSFER
   or delete personas. Character sheets save separately, while inventory and Arcana
   Confidants progress are shared across all personas in this browser. Resetting a
   sheet does not clear the shared data.
-  Arcana Confidants tracks completion and notes for ranks 1–10 of the 22 Major
-  Arcana, along with your personal rank and a separate 1–10 tracker for your main
-  persona. Its progress is included in backups.
+  Arcana Confidants tracks ranks 1–10 of the 22 Major Arcana plus Faith, along
+  with your personal rank and a separate 1–10 tracker for your main persona.
+  Rank notes include the supplied benefits and can be edited. Progress is included
+  in backups.
   To move personas to another device, click Export personas and transfer the
   downloaded persona-sheets-backup.json file to that device. Open the same page
   there, click Import backup, and select the JSON file. This is a manual backup

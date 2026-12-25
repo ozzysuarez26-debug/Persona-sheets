@@ -3,24 +3,154 @@
   'use strict';
 
   var KEY = 'persona-sheet-shared-confidants-v1';
+  var DATA_VERSION = 1;
   var ARCANA = [
     'Fool', 'Magician', 'High Priestess', 'Empress', 'Emperor', 'Hierophant',
     'Lovers', 'Chariot', 'Justice', 'Hermit', 'Fortune', 'Strength',
     'Hanged Man', 'Death', 'Temperance', 'Devil', 'Tower', 'Star', 'Moon',
-    'Sun', 'Judgement', 'World'
+    'Sun', 'Judgement', 'World', 'Faith'
   ];
+  var ARCANA_LABELS = { Fortune: 'Wheel of Fortune' };
+  var CONFIDANT_EFFECTS = {
+    Empress: {
+      1: 'Unlocks access to her experimental drugs.',
+      2: 'Adds more items to stock.'
+    },
+    Hierophant: {
+      1: "You learn a little about Bernie's mysterious friend.",
+      2: 'Unlocks a full retreat that doubles movement when escaping.'
+    },
+    Star: {
+      1: 'A future job at Hanako Kazuki’s shop is possible once it gains more customers.',
+      2: 'You get hired at the shop after things settle down.',
+      3: 'Meet Hanako’s daughter, Hana Misa.',
+      4: 'Hanako shares that she misses her husband, Kentaro.'
+    },
+    Temperance: {
+      1: 'Unlocks one free gym visit for one person.',
+      2: 'Rin can help answer one exam question.'
+    },
+    Fortune: {
+      1: 'Gana Jiyu has seen a small glimpse of your future.',
+      2: 'A frightening sight appears in the vision.'
+    },
+    Magician: {
+      1: 'Yuta challenges the group to Super Tetris.',
+      2: 'Yuta will buy goods from the store that banned the group.',
+      3: 'Yuta seems lonely and is grateful that you play with him.'
+    },
+    Devil: {
+      1: 'Allows free entry to and exit from the Dark World at noon on any day.',
+      2: 'Unlocks Special Fusions and persona storage.',
+      3: 'The whole party can use Igor’s gift: a shared D7 roll.',
+      4: 'Unlocks the guillotine for sacrificing personas to obtain a specific skill.',
+      5: 'Unlocks free travel between discovered Velvet Room doors.'
+    },
+    Justice: {
+      1: 'Shizo can estimate how strong enemies are before a fight.',
+      2: 'As an action, Shizo can transfer up to 50 SP to someone within 5 feet.',
+      3: 'At the start of each session, Shizo can pray to give one player Inspiration.',
+      4: 'Reveals the truth about Shizo’s persona; you can now see it.'
+    },
+    Hermit: {
+      1: 'Carlos seems to have something to tell you.',
+      2: 'Improves ambushes: start a Hold Up from an ambush or against an outmatched enemy; unlocks new shop items.'
+    },
+    Chariot: {
+      1: 'Jackie is starting to like Reign’s unusual friends.',
+      2: 'Jackie is deeply troubled by Big Timmy’s disappearance.',
+      3: 'Once per day, survive an instant-kill effect with 1 HP.'
+    },
+    Emperor: {
+      1: 'You have seen a glimpse of the unknown.',
+      2: 'Guiding Presence: nearby allies within 15 feet restore 10 HP at the start of their turns, up to half their max HP; also works outside combat.'
+    },
+    Sun: {
+      1: 'Yoko Yoshida is grateful that you gave her hopeful political campaign your time.'
+    },
+    'Hanged Man': {
+      1: 'Shigata Ichikuchi seems interested in giving the group odd jobs.'
+    },
+    Lovers: {
+      1: 'Love can bloom in the most unlikely places.'
+    },
+    Faith: {
+      1: 'Once per day, track weaknesses and scan one form.',
+      2: 'Reveals the names of foes.'
+    }
+  };
+  var PLAYER_ARCANA_EFFECTS = {
+    2: {
+      Tower: 'Protect from Death: use a reaction to take damage in place of an ally within 10 feet.',
+      Moon: 'Map Analysis: make a Proficiency or Knowledge check to reveal more of a zone map on entry.',
+      Death: 'Give the Life: sacrifice your HP to transfer it to an ally as an action or bonus action.',
+      Judgement: 'Item Toss: throw an item to an ally within 45 feet so they can use it.',
+      Strength: 'Soul Touch: recover 5 SP when another character Baton Passes to you.',
+      Fool: 'Reroll three rolls per day.',
+      'High Priestess': 'Ailment Recovery: before your turn, a nearby ally within 5 feet has a 25% chance (reduced by half your Luck) to recover from a normal ailment.',
+      World: 'Quick Switch: if your main persona dies, you can switch personas.'
+    },
+    3: {
+      Tower: 'Item Enhancement: roll Proficiency to improve an item; DC 1-9 it breaks, 10-14 unchanged, 15-20 tier 2, 21-25 tier 3, 26-30 tier 4, and 31+ tier 5.',
+      Moon: 'Quick Thinker: at the start of a fight, study one enemy and randomly learn one element weakness or resistance.',
+      Death: 'Life Sacrifice: after a melee attack, sacrifice HP as a free action to deal equal Almighty damage, up to 200 HP.',
+      Judgement: 'Heroic Masculinity: while a woman or child is within 15 feet, add 1d4 to attack and damage rolls and subtract 1d4 from incoming damage.',
+      Strength: 'Strong Help: once per hour, add 1d6 to a party member’s skill check, including your own.',
+      Fool: 'Luck of the Nine Lives: skill checks below 9 become 10.',
+      'High Priestess': 'Party Helper: once per fight as a free action, add 1d8 to an ally combat roll within 60 feet.',
+      World: 'Unlocks an extra persona slot, allowing three equipped personas.'
+    },
+    4: {
+      Tower: 'Unlocks an extra persona slot, allowing three equipped personas.',
+      Moon: 'Unlocks an extra persona slot, allowing three equipped personas.',
+      Death: 'Unlocks an extra persona slot, allowing three equipped personas.',
+      Judgement: 'Unlocks an extra persona slot, allowing three equipped personas.',
+      Strength: 'Unlocks an extra persona slot, allowing three equipped personas.',
+      Fool: 'Unlocks an extra persona slot, allowing three equipped personas.',
+      'High Priestess': 'Unlocks an extra persona slot, allowing three equipped personas.',
+      World: 'Quick Switching: use a bonus action to switch personas twice during your turn instead of once.'
+    }
+  };
 
   function emptyState() {
     var arcanas = {};
-    function emptyRanks() {
-      return Array.from({ length: 10 }, function () {
-        return { completed: false, notes: '' };
+    function emptyRanks(notesForRank) {
+      return Array.from({ length: 10 }, function (_, index) {
+        return { completed: false, notes: notesForRank ? (notesForRank(index + 1) || '') : '' };
       });
     }
+    function confidantNotes(name, rank) {
+      var notes = CONFIDANT_EFFECTS[name] && CONFIDANT_EFFECTS[name][rank];
+      if ([1, 3, 5, 7, 9].indexOf(rank) !== -1) {
+        var discount = (rank + 1) / 2 * 10;
+        notes = (notes ? notes + ' ' : '') +
+          'Universal: ' + discount + '% off personas of this Arcana in the Persona Shop.';
+      }
+      return notes || '';
+    }
+    function mainPersonaNotes(rank) {
+      var negotiation = rank === 10 ? 15 : rank + 6;
+      var serviceDiscount = rank <= 2 ? 50 : rank <= 5 ? 60 : rank <= 8 ? 70 : 80;
+      var notes = 'Universal player-Arcana benefits: +' + negotiation +
+        ' to persona negotiations and ' + serviceDiscount + '% off Velvet Room services for this Arcana.';
+      if (rank === 1) {
+        notes += ' Baton Pass: give your Once More to an ally within 60 feet.';
+      }
+      var effects = PLAYER_ARCANA_EFFECTS[rank];
+      if (effects) {
+        Object.keys(effects).forEach(function (name) { notes += ' ' + name + ': ' + effects[name]; });
+      }
+      return notes;
+    }
     ARCANA.forEach(function (name) {
-      arcanas[name] = emptyRanks();
+      arcanas[name] = emptyRanks(function (rank) { return confidantNotes(name, rank); });
     });
-    return { personalRank: 0, arcanas: arcanas, mainPersonaRanks: emptyRanks() };
+    return {
+      dataVersion: DATA_VERSION,
+      personalRank: 0,
+      arcanas: arcanas,
+      mainPersonaRanks: emptyRanks(mainPersonaNotes)
+    };
   }
 
   function load() {
@@ -28,6 +158,7 @@
     try {
       var stored = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (!stored || typeof stored !== 'object') return state;
+      var needsSeed = Number(stored.dataVersion || 0) < DATA_VERSION;
       var rank = Number(stored.personalRank);
       state.personalRank = Number.isInteger(rank) ? Math.max(0, Math.min(10, rank)) : 0;
       ARCANA.forEach(function (name) {
@@ -37,7 +168,8 @@
           if (!entry || typeof entry !== 'object') return;
           state.arcanas[name][index] = {
             completed: entry.completed === true,
-            notes: typeof entry.notes === 'string' ? entry.notes : ''
+            notes: typeof entry.notes === 'string' && (entry.notes || !needsSeed) ?
+              entry.notes : state.arcanas[name][index].notes
           };
         });
       });
@@ -46,17 +178,22 @@
           if (!entry || typeof entry !== 'object') return;
           state.mainPersonaRanks[index] = {
             completed: entry.completed === true,
-            notes: typeof entry.notes === 'string' ? entry.notes : ''
+            notes: typeof entry.notes === 'string' && (entry.notes || !needsSeed) ?
+              entry.notes : state.mainPersonaRanks[index].notes
           };
         });
       }
+      if (needsSeed) saveState(state);
     } catch (e) {}
     return state;
   }
 
   var state = load();
+  function saveState(value) {
+    try { localStorage.setItem(KEY, JSON.stringify(value)); } catch (e) {}
+  }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    saveState(state);
   }
 
   var rankSelect = document.getElementById('selfArcanaRank');
@@ -108,7 +245,7 @@
         escapeText(entry.notes) + '</textarea></td>' +
         '</tr>';
     }).join('');
-    return '<details class="confidant-arcana"><summary>' + name + '</summary>' +
+    return '<details class="confidant-arcana"><summary>' + escapeText(ARCANA_LABELS[name] || name) + '</summary>' +
       '<div class="confidant-table-wrap"><table class="confidant-table"><thead><tr>' +
       '<th scope="col">Rank</th><th scope="col">Reached</th><th scope="col">What this rank does</th>' +
       '</tr></thead><tbody>' + rows + '</tbody></table></div></details>';
