@@ -124,7 +124,11 @@ details summary{cursor:pointer;font-weight:600;padding:2px 0}
 .self-rank{max-width:320px;margin:16px 0}
 .self-rank select{width:100%}
 .player-arcana-choice{margin:8px 12px 12px;max-width:320px}
-.player-arcana-abilities{padding:0 10px 10px}
+.player-arcana-panels{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:12px;padding:0 10px 10px}
+.player-arcana-panels h3{margin:0 0 6px;font-size:.9rem}
+.player-arcana-abilities,.player-arcana-universal{min-width:0}
+.player-arcana-universal textarea{display:block;width:100%;height:100%;min-height:290px;resize:vertical;white-space:pre-wrap;font-size:.8rem;line-height:1.45}
+@media (max-width:700px){.player-arcana-panels{grid-template-columns:minmax(0,1fr)}.player-arcana-universal textarea{min-height:230px}}
 .confidant-list{display:grid;gap:8px;margin-top:16px}
 .confidant-arcana{border:1px solid var(--line);border-radius:8px;background:var(--panel)}
 .confidant-arcana summary{padding:10px 12px;font-weight:700}

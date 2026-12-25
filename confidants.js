@@ -217,29 +217,33 @@
 
   var mainPersonaList = document.getElementById('mainPersonaRanks');
   var playerArcanaSelect = document.getElementById('playerArcanaSelect');
-  var playerArcanaAbilities = document.getElementById('playerArcanaAbilities');
+  var playerArcanaSkills = document.getElementById('playerArcanaSkills');
+  var playerArcanaBenefits = document.getElementById('playerArcanaBenefits');
   function renderPlayerArcanaAbilities() {
-    if (!playerArcanaAbilities) return;
+    if (!playerArcanaSkills || !playerArcanaBenefits) return;
     if (PLAYER_ARCANA.indexOf(state.playerArcana) === -1) {
-      playerArcanaAbilities.innerHTML = '<p class="how">Choose your player Arcana to see its rank abilities.</p>';
+      playerArcanaSkills.innerHTML = '<p class="how">Choose your player Arcana to see its rank abilities.</p>';
+      playerArcanaBenefits.value = '';
       return;
     }
-    var rows = Array.from({ length: 10 }, function (_, index) {
+    var skillRows = Array.from({ length: 10 }, function (_, index) {
+      var rank = index + 1;
+      var arcanaEffect = PLAYER_ARCANA_EFFECTS[rank] && PLAYER_ARCANA_EFFECTS[rank][state.playerArcana];
+      return '<tr><th scope="row">Rank ' + rank + '</th><td>' +
+        (arcanaEffect ? escapeText(arcanaEffect) : '—') + '</td></tr>';
+    }).join('');
+    playerArcanaSkills.innerHTML = '<div class="confidant-table-wrap"><table class="confidant-table">' +
+      '<thead><tr><th scope="col">Rank</th><th scope="col">' + escapeText(state.playerArcana) +
+      ' skills</th></tr></thead><tbody>' + skillRows + '</tbody></table></div>';
+    playerArcanaBenefits.value = Array.from({ length: 10 }, function (_, index) {
       var rank = index + 1;
       var negotiation = rank === 10 ? 15 : rank + 6;
       var serviceDiscount = rank <= 2 ? 50 : rank <= 5 ? 60 : rank <= 8 ? 70 : 80;
-      var notes = 'Universal: +' + negotiation +
-        ' to persona negotiations; ' + serviceDiscount + '% off Velvet Room services for this Arcana.';
-      if (rank === 1) notes += ' Baton Pass: give your Once More to an ally within 60 feet.';
-      var arcanaEffect = PLAYER_ARCANA_EFFECTS[rank] && PLAYER_ARCANA_EFFECTS[rank][state.playerArcana];
-      if (arcanaEffect) notes += ' ' + arcanaEffect;
-      else if (rank > 1 && rank < 5) notes += ' No additional ability is listed for this Arcana at this rank.';
-      else if (rank >= 5) notes += ' No additional ability is listed for this rank.';
-      return '<tr><th scope="row">Rank ' + rank + '</th><td>' + escapeText(notes) + '</td></tr>';
-    }).join('');
-    playerArcanaAbilities.innerHTML = '<div class="confidant-table-wrap"><table class="confidant-table">' +
-      '<thead><tr><th scope="col">Rank</th><th scope="col">' + escapeText(state.playerArcana) +
-      ' abilities</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+      var line = 'Rank ' + rank + ': +' + negotiation +
+        ' to persona negotiations; ' + serviceDiscount + '% off for this Arcana.';
+      if (rank === 1) line += ' Baton Pass: give your Once More to an ally within 60 ft.';
+      return line;
+    }).join('\n');
   }
   if (playerArcanaSelect) {
     playerArcanaSelect.innerHTML = '<option value="">Select a player Arcana</option>' +
